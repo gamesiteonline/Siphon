@@ -5,7 +5,7 @@
 
 # Siphon for Android
 
-Save videos, music, photos, direct links and torrents in one app. Siphon is a free, open-source Android download manager by **gamesiteonline**, based on [Maglev](https://github.com/Kaos599/Maglev). No ads or Siphon account required.
+Save videos, music, photos, direct links and torrents in one app. Siphon is a free, open-source Android download manager by **gamesiteonline**,No ads or Siphon account required.
 
 ## Get started
 
