@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="style.css"><link rel="icon" href="assets/icon.png"><title>Siphon · Save a direct link</title></head><body><header><nav><a class="brand" href="index.html#home"><img width="46" height="46" src="assets/jet.webp" alt="">Siphon</a>
+<div class="links"><a href="index.html#desk">Try it</a><a href="index.html#platforms">Platforms</a><a href="help.html">Help</a><a href="privacy.html">Privacy</a></div>
+<a class="button small" href="index.html#platforms">↓ &nbsp; Download</a></nav></header>
+<main class="prose"><div class="eyebrow">SIPHON / 1.1</div><h1>Save a direct link</h1>
+<p>For iPhone and iPad. Paste a trusted HTTPS file address to open it in Safari. If Safari previews the file, choose Share → Save to Files. The website cannot extract media from social posts.</p>
+<form id="save"><label for="direct">Direct file URL</label><input required type="url" autocomplete="off" id="direct" placeholder="https://…" autocapitalize="none" spellcheck="false"><button class="button">Open file ↗</button><p role="status" id="status"></p></form>
+<p>Use Share → Add to Home Screen to keep this page handy. The link is processed in your browser and opened at its original host.</p>
+<script>
+document.getElementById('save').onsubmit=e=>{
+ e.preventDefault()
+ try{
+ const u=new URL(document.getElementById('direct').value)
+ if(u.protocol!=='https:'||u.username||u.password)throw Error()
+ location.assign(u.href)
+ }catch{document.getElementById('status').textContent='Enter a valid HTTPS address without account credentials.'}
+}
+</script></main><footer><span>Fahad Mohammed · gamesiteonline</span><a href="privacy.html">Privacy</a><a href="help.html">Help</a><a href="https://github.com/gamesiteonline/Siphon">GitHub ↗</a><a href="https://github.com/gamesiteonline/Siphon/releases/download/v1.1.0/SHA256SUMS.txt">Checksums</a></footer></body></html>
