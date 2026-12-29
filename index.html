@@ -1,4 +1,4 @@
 ---
 layout: null
 ---
-{% capture homepage %}{% include_relative docs/index.html %}{% endcapture %}{{ homepage | replace: '="assets/', '="docs/assets/' | replace: 'href="style.css"', 'href="docs/style.css"' | replace: 'src="site.js"', 'src="docs/site.js"' }}
+{% capture homepage %}{% include_relative docs/index.html %}{% endcapture %}{{ homepage | replace: '="assets/', '="docs/assets/' | replace: '/Siphon/assets/cover.png', '/Siphon/docs/assets/cover.png' | replace: 'href="style.css"' , 'href="docs/style.css"' | replace: 'src="site.js"', 'src="docs/site.js"' }}
