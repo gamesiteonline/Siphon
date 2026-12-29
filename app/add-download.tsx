@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChipGroup } from '../components/settings/SettingsParts';
 import { PartsRow } from '../components/add/PartsRow';
-import { DownloadParts, partsDecidedByFile, useLinkDownloadPrefs } from '../utils/prefs/linkDownloads';
+import { plannedParts } from '../utils/partsPlan';
+import { hasCustomParts, DownloadParts, partsDecidedByFile, useLinkDownloadPrefs } from '../utils/prefs/linkDownloads';
 import { Image, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useLinkParams } from '../utils/useLinkParams';
@@ -206,7 +207,8 @@ export default function AddDownloadScreen() {
   // Parts default to the Settings > Downloads pref; the chips below override it for this download only.
   const [linkPrefs] = useLinkDownloadPrefs();
   const [partsOverride, setPartsOverride] = useState<DownloadParts | null>(null);
-  const parts: DownloadParts = partsOverride ?? linkPrefs.downloadParts;
+  const plan = plannedParts(linkPrefs.downloadParts, hasCustomParts(), onMeteredNetwork, probe);
+  const parts: DownloadParts = partsOverride ?? plan;
   const token = useRef(0);
   const urlRef = useRef('');
   // A video link gets the Subtitles row.
@@ -1302,7 +1304,7 @@ export default function AddDownloadScreen() {
         <SaveToCard save={save} disabled={adding} />
         {subs.show ? <SubtitlesAutoRow on={subs.on} onChange={subs.setOn} disabled={adding} /> : null}
         {subs.node}
-        <PartsRow defaultParts={linkPrefs.downloadParts} picked={partsOverride} onPick={setPartsOverride} decided={partsDecidedByFile(probe)} disabled={adding} />
+        <PartsRow defaultParts={plan} automatic={plan !== linkPrefs.downloadParts} picked={partsOverride} onPick={setPartsOverride} decided={partsDecidedByFile(probe)} disabled={adding} />
         {mobileNote ?<Banner tone="info" title={mobileNote} /> : null}
         <NoSpaceBanner admission={space} />
         {addError && !addStopped ? <Banner tone="danger" title={addError} /> : null}

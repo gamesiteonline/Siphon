@@ -8,6 +8,7 @@ import { Chip, PressableScale, useNarrowText } from '../ui';
 
 export interface PartsRowProps {
   /** The Settings value. */
+  automatic?: boolean;
   defaultParts: DownloadParts;
   /** The value picked for this download, or null while the default stands. */
   picked: DownloadParts | null;
@@ -21,15 +22,15 @@ export interface PartsRowProps {
  * Parts on Add a link, a plain row in the options list. "Parts" left, the value right, then a text button. Change opens
  * the same chips as Save to in place; a pick is for this download only and closes them. The Settings value is never changed here.
  */
-export function PartsRow({ defaultParts, picked, onPick, decided = null, disabled = false }: PartsRowProps) {
+export function PartsRow({ automatic, defaultParts, picked, onPick, decided = null, disabled = false }: PartsRowProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const narrow = useNarrowText();
   const [open, setOpen] = useState(false);
   const value = picked ?? defaultParts;
 
-  const tag = decided ? partsRow.decided[decided] : picked != null ? partsRow.thisFile : partsRow.defaultTag;
-  const read = decided ? partsRow.readDecided(1, partsRow.decided[decided]) : picked != null ? partsRow.readPicked(value) : partsRow.readDefault(value);
+  const tag = decided ? partsRow.decided[decided] : picked != null ? partsRow.thisFile : automatic ? 'Auto · large file' : partsRow.defaultTag;
+  const read = decided ? partsRow.readDecided(1, partsRow.decided[decided]) : picked != null ? partsRow.readPicked(value) : automatic ? '16 parts automatically for this large file' : partsRow.readDefault(value);
   const shown = decided ? 1 : value;
 
   // The value reads "Parts, 8, your default" as one sentence, so the title beside it is not read again on its own.

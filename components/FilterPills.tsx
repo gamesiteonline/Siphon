@@ -1,8 +1,8 @@
 import React, { memo, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import { alpha, spacing } from '../constants/theme';
-import { Chip } from './ui';
+import { alpha, spacing, type } from '../constants/theme';
+import { PressableScale } from './ui';
 import { FILTERS, TransferFilter } from './transfers/model';
 
 export interface FilterPillsProps {
@@ -15,11 +15,14 @@ export interface FilterPillsProps {
 const FADE_STEPS = [0.2, 0.45, 0.7, 0.92] as const;
 
 export const FilterPills = memo(function FilterPills({ value, counts, onChange }: FilterPillsProps) {
-  const chips = useMemo(
-    () => FILTERS.map((f) => <Chip key={f.id} label={f.label} role="radio" count={counts[f.id]} selected={value === f.id} onPress={() => onChange(f.id)} />),
-    [value, counts, onChange],
-  );
   const { colors } = useTheme();
+  const chips = useMemo(
+    () => FILTERS.map((f) => <PressableScale key={f.id} accessibilityRole="radio" accessibilityState={{checked:value === f.id}} onPress={() => onChange(f.id)}
+        style={{minHeight:44, paddingHorizontal:spacing.xs, justifyContent:'center', borderBottomWidth:2, borderBottomColor:value === f.id ? colors.download : colors.bg}}>
+        <Text style={{...type.bodyStrong, color:value===f.id ? colors.text : colors.textMuted}}>{f.label}  <Text style={{...type.mono, color:colors.download}}>{counts[f.id]}</Text></Text>
+      </PressableScale>),
+    [colors, value, counts, onChange],
+  );
   // A fade on the right edge says there are more pills until the row is scrolled to its end.
   const [atEnd, setAtEnd] = useState(false);
   return (

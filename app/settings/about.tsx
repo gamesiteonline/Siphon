@@ -36,7 +36,7 @@ export default function AboutSettings() {
       .version()
       .then((v) => {
         if (!alive) return;
-        setEngine(v.engine === 'unavailable' || !v.version ? 'Unavailable' : `${v.engine} ${v.version}`);
+        setEngine(v.engine === 'unavailable' || !v.version ? 'Unavailable' : `Engine ${v.version}`);
       })
       .catch(() => alive && setEngine('Unavailable'));
     return () => {
@@ -77,7 +77,7 @@ export default function AboutSettings() {
       <View style={s.brand}>
         <MaglevMark height={64} cruising tappable />
         <Wordmark />
-        <Text style={s.tagline}>by gamesiteonline</Text>
+        <Text style={s.tagline}>Fahad Mohammed · gamesiteonline</Text>
         <Text style={s.tagline}>{aboutExtrasCopy.tagline}</Text>
       </View>
       <Section title={aboutExtrasCopy.sections.help}>
@@ -161,11 +161,11 @@ export default function AboutSettings() {
             accessibilityHint={aboutExtrasCopy.reddit.hint}
           />
           <ListRow
-            title="Based on Maglev by Kaos"
-            subtitle="Original source code on GitHub"
+            title="Developed by Fahad Mohammed"
+            subtitle="gamesiteonline · Source on GitHub"
             icon="code"
             onPress={() => openLink(REPO_URL)}
-            accessibilityHint="Opens the Maglev source code on GitHub"
+            accessibilityHint="Opens the Siphon source code on GitHub"
           />
         </Card>
       </Section>

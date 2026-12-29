@@ -126,6 +126,22 @@ export function StartPage({ onOpen, privateMode = false, frequent }: StartPagePr
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Text accessibilityRole="header" style={{...type.heading, color: colors.text, fontSize: type.size.display, letterSpacing: -1, marginTop: spacing.lg}}>{privateMode ? 'Private tab' : 'Explore'}</Text>
+      <Text style={{...type.body, color: colors.textMuted, marginVertical: spacing.md}}>{privateMode ? 'This tab stays out of local history.' : 'Open a page and play media to find available files.'}</Text>
+      <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+        {([
+          ['Bookmarks', '/browser-bookmarks', 'bookmark'],
+          ['History', '/browser-history', 'clock'],
+          ['Privacy', '/settings/browser-privacy', 'shield'],
+          ['Block lists', '/settings/browser-blocklists', 'settings'],
+        ] as const).filter(([label]) => !privateMode || label !== 'History').map(([title,route,icon]) =>
+          <PressableScale key={route} accessibilityRole="button" onPress={() => router.push(route)}
+            containerStyle={{flexGrow: 1, flexBasis: '45%'}}
+            style={{flexDirection: 'row', gap: spacing.sm, alignItems:'center', padding:spacing.md, minHeight:touch.min, borderRadius:radius.md, backgroundColor:colors.surfaceRaised}}>
+            <PixelIcon name={icon} size={20} color={colors.download} />
+            <Text style={{...type.bodyStrong, color:colors.text, flexShrink:1}}>{title}</Text>
+          </PressableScale>)}
+      </View>
       {!privateMode ? <QuickSites open={open} /> : null}
       {showBookmarks ? (
         <>

@@ -12,7 +12,8 @@ import { useDebridActions } from '../../components/debrid/useDebridActions';
 import { debridRemoveNote, type DebridRowActionKind } from '../../utils/debridCopy';
 import { closeOpenSwipe } from '../../components/transfers/SwipeRow';
 import { useDownloadActions } from '../../components/transfers/useDownloadActions';
-import { FloatingActionButton } from '../../components/FloatingActionButton';
+import { PressableScale } from '../../components/ui';
+import { formatSpeed } from '../../constants/format';
 import { SpeedTelemetryHeader } from '../../components/SpeedTelemetryHeader';
 import { BulkBar } from '../../components/transfers/BulkBar';
 import { afterSheetCloses } from '../../components/browser/FloatingSheet';
@@ -993,6 +994,19 @@ export default function TransfersScreen() {
         actions={headerActions}
       />
 
+      {!selectionMode && !searchOpen ? (
+        <View style={{flexDirection:'row', alignItems:'center', gap:spacing.sm, marginHorizontal:spacing.lg, marginVertical:spacing.sm, padding:spacing.md, backgroundColor:colors.surface, borderLeftWidth:3, borderColor:colors.download}}>
+          <View style={{flex:1}}>
+            <Text style={{...type.bodyStrong, fontSize:type.size.sm, color:colors.textMuted}}>Download desk</Text>
+            <Text adjustsFontSizeToFit numberOfLines={1} style={{...type.monoBold, fontSize:type.size.xxl, color:colors.text, letterSpacing:-.7}}>
+              {hasDownloading ? formatSpeed(telemetry.totalDownloadSpeedBytes) : 'Ready'}
+            </Text>
+          </View>
+          <PressableScale pressableRef={addFabRef} onPress={() => setAddMenuOpen(true)} accessibilityRole="button" accessibilityLabel="Add a link or torrent" style={{minHeight:46, justifyContent:'center', paddingHorizontal:spacing.lg, borderRadius:4, backgroundColor:colors.accent}}>
+            <Text style={{...type.bodyStrong, color:colors.onAccent}}>+  New</Text>
+          </PressableScale>
+        </View>
+      ) : null}
       {searchOpen && !selectionMode ? (
         <View style={styles.searchWrap}>
           <TextField
@@ -1081,7 +1095,7 @@ export default function TransfersScreen() {
 
       {!selectionMode ? (
         <>
-          <FloatingActionButton buttonRef={addFabRef} onPress={() => setAddMenuOpen(true)} />
+
           <AddMenuSheet
             visible={addMenuOpen}
             returnFocusRef={addFabRef}

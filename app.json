@@ -1,13 +1,13 @@
 {
   "expo": {
     "extra": {
-      "homepage": "https://harshdayal.dev/maglev",
+      "homepage": "https://gamesiteonline.github.io/Siphon/",
       "canInstallApks": false,
-      "privacyUrl": "https://harshdayal.dev/maglev/privacy"
+      "privacyUrl": "https://gamesiteonline.github.io/Siphon/docs/privacy.html"
     },
     "name": "Siphon",
     "slug": "siphon",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/brand/siphon-icon.png",
     "scheme": "siphon",
@@ -113,7 +113,7 @@
           ]
         }
       ],
-      "versionCode": 10000
+      "versionCode": 10100
     },
     "web": {
       "favicon": "./assets/brand/siphon-icon.png",

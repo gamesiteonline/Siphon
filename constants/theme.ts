@@ -201,10 +201,10 @@ interface Palette {
 
 export const palettes: Record<ThemeMode, Palette> = {
   oled: {
-    bg: '#05070A', surface: '#0D1117', surfaceRaised: '#161B22',
-    border: '#1F2937', borderStrong: '#6B7280', outline: 'rgba(255, 255, 255, 0.1)',
-    text: '#F3F4F6', textMuted: '#9CA3AF', textFaint: '#7D8590',
-    download: '#00E5FF', upload: '#CCFF00', paused: '#8B949E',
+    bg: '#090709', surface: '#191518', surfaceRaised: '#282024',
+    border: '#382E32', borderStrong: '#88777C', outline: 'rgba(255, 255, 255, 0.1)',
+    text: '#F8EFE6', textMuted: '#C1AFA9', textFaint: '#A18C88',
+    download: '#FFAE88', upload: '#FF96D3', paused: '#8B949E',
     success: '#3DDC84', warning: '#FFB020', danger: '#FF4D79', onDanger: '#05070A',
     overlay: 'rgba(0, 0, 0, 0.85)', dark: true,
   },
@@ -212,7 +212,7 @@ export const palettes: Record<ThemeMode, Palette> = {
     bg: '#111317', surface: '#181B21', surfaceRaised: '#1F232A',
     border: '#2A2F38', borderStrong: '#6B7380', outline: 'rgba(255, 255, 255, 0.1)',
     text: '#ECEEF1', textMuted: '#A3AAB5', textFaint: '#7F8793',
-    download: '#00E5FF', upload: '#CCFF00', paused: '#9AA2AD',
+    download: '#FFAE88', upload: '#FF96D3', paused: '#9AA2AD',
     success: '#3DDC84', warning: '#FFB020', danger: '#FF4D79', onDanger: '#111317',
     overlay: 'rgba(8, 9, 11, 0.85)', dark: true,
   },
@@ -237,7 +237,7 @@ export const palettes: Record<ThemeMode, Palette> = {
  */
 export const accents: Record<AccentName, { bright: string; deep: string; deepText: string }> = {
   lime: { bright: '#CCFF00', deep: '#4D7C0F', deepText: '#3F6212' },
-  cyan: { bright: '#00E5FF', deep: '#00697A', deepText: '#00697A' },
+  cyan: { bright: '#F9EEE2', deep: '#75412D', deepText: '#6F3923' },
   pink: { bright: '#F864C8', deep: '#A8137F', deepText: '#A8137F' },
   orange: { bright: '#FF9F1C', deep: '#9A4F00', deepText: '#9A4F00' },
   violet: { bright: '#A78BFA', deep: '#6D28D9', deepText: '#6D28D9' },
@@ -272,7 +272,7 @@ export function buildColors(mode: ThemeMode, accent: AccentName, pureBlack = fal
     onAccent: dark ? '#05070A' : '#FFFFFF',
     accentText: dark ? a.bright : a.deepText,
     // Cyan accent would make "downloading" indistinguishable from active/primary state.
-    download: accent === 'cyan' ? (dark ? '#5AA9FF' : '#1F5FBF') : p.download,
+    download: p.download,
     upload: p.upload,
     paused: p.paused,
     success: p.success,
@@ -296,7 +296,7 @@ export function buildColors(mode: ThemeMode, accent: AccentName, pureBlack = fal
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 40 } as const;
 
-export const radius = { sm: 6, md: 10, lg: 14, xl: 20, pill: 999 } as const;
+export const radius = { sm: 4, md: 6, lg: 8, xl: 12, pill: 999 } as const;
 
 /** Minimum interactive target, in dp. */
 export const touch = { min: 44 } as const;

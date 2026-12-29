@@ -32,7 +32,7 @@ const DENSITY_ROW: Record<TelemetryDensity, { line: string; spoken: string }> = 
 };
 const ACCENTS: { name: AccentName; label: string }[] = [
   { name: 'lime', label: 'Lime' },
-  { name: 'cyan', label: 'Cyan' },
+  { name: 'cyan', label: 'Cream' },
   { name: 'pink', label: 'Pink' },
   { name: 'orange', label: 'Orange' },
   { name: 'violet', label: 'Violet' },

@@ -65,6 +65,11 @@ function normalizeLinkDownloadPrefs(raw: unknown): LinkDownloadPrefs {
 }
 
 let cache: LinkDownloadPrefs | null = null;
+let customParts = false;
+export function hasCustomParts(): boolean {
+  getLinkDownloadPrefs();
+  return customParts;
+}
 
 /** The `segments` option every plain-file add carries, read at the moment of the add. */
 export function partsSegments(): { segments: DownloadParts } {
@@ -81,6 +86,7 @@ export function getLinkDownloadPrefs(): LinkDownloadPrefs {
   } catch {
     // Unreadable: use defaults for this session.
   }
+  customParts = !!parsed && typeof parsed === 'object' && 'downloadParts' in parsed;
   cache = normalizeLinkDownloadPrefs(parsed);
   return cache;
 }
@@ -90,9 +96,10 @@ export function updateLinkDownloadPrefs(
 ): LinkDownloadPrefs {
   const prev = getLinkDownloadPrefs();
   const patch = typeof change === 'function' ? change(prev) : change;
+  if ('downloadParts' in patch) customParts = true;
   cache = normalizeLinkDownloadPrefs({ ...prev, ...patch });
   try {
-    kvSet(KEY, JSON.stringify(cache));
+    kvSet(KEY, JSON.stringify(customParts ? cache : {streamChunks: cache.streamChunks}));
   } catch {
     // Kept in memory only.
   }

@@ -75,11 +75,11 @@ internal object NewsNotifications {
 
     fun post(c: Context, token: String, kind: String, handOff: (() -> Unit) -> Boolean): Boolean {
         val (title, body) = when (kind) {
-            "community" -> "Join the Siphon community" to "Ask a question or share a tip on r/MaglevDownloader."
+            "community" -> "Join the Siphon community" to "Ask a question or share a tip on GitHub Issues."
             "browser" -> "Find files as you browse" to "Open a page in Siphon’s browser to see files and videos you can save."
             "video" -> "Save a video from a link" to "Paste a video page link to choose a quality."
             "watches" -> "Watch for a title" to "Search for a title, then tap Watch to hear when a new copy appears."
-            "support" -> "Want to support Siphon?" to "Give the project a star or sponsor its development."
+            "support" -> "Want to support Siphon?" to "Give the project a star on GitHub."
             "notes" -> "What’s new in Siphon?" to "Read the changes in this update."
             else -> return false
         }
@@ -138,8 +138,8 @@ class NewsOpenActivity : Activity() {
 
     private fun open(kind: String, action: String) {
         val target = when (kind) {
-            "community" -> "https://www.reddit.com/r/MaglevDownloader/"
-            "support" -> if (action == "sponsor") "https://github.com/sponsors/Kaos599" else "https://github.com/Kaos599/Maglev"
+            "community" -> "https://github.com/gamesiteonline/Siphon/issues"
+            "support" -> "https://github.com/gamesiteonline/Siphon"
             "browser" -> "siphon://browse"
             "video" -> "siphon://add-torrent"
             "watches" -> "siphon://search"

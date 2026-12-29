@@ -10,7 +10,7 @@ import { Button, PressableScale } from '../ui';
 import { empty } from '../../constants/copy';
 
 /** Room under the content for the + button, which floats over this screen's bottom corner. */
-const FAB_CLEARANCE = 96;
+
 
 export interface TeachingEmptyStateProps {
   /** Opens the add screen, where a link can be typed or pasted. The main button. */
@@ -51,13 +51,13 @@ export function TeachingEmptyState({ onAdd, onOpenFile, onSearch, onBrowse, sear
   return (
     // Centred while it fits; at large text on a small screen it starts at the top and scrolls.
     <ScrollView style={styles.scroll} contentContainerStyle={styles.root} testID="transfers-empty">
-      <View style={styles.tile}>
-        <PixelIcon name="transfers" size={24} color={colors.textMuted} />
+      <View style={{ flexDirection: 'row', height: 64, gap: 4, alignItems: 'center' }} accessible={false}>
+        {Array.from({length: 32}, (_,i) => <View key={i} style={{width: 4, height: 8 + Math.round(46 * Math.abs(Math.sin(i * .44)) * Math.sin(i / 32 * Math.PI)), backgroundColor: i < 19 ? colors.download : colors.borderStrong}} />)}
       </View>
       <Text style={styles.title} accessibilityRole="header">
-        {empty.transfers.none.title}
+        What will you save?
       </Text>
-      <Text style={styles.body}>{empty.transfers.none.body}</Text>
+      <Text style={styles.body}>Paste a link, open a torrent or browse for media.</Text>
       <View style={styles.actions}>
         <Button label="Add a link" icon="link" fullWidth onPress={onAdd} />
         <Button label="Open a .torrent file" icon="file" variant="ghost" fullWidth onPress={onOpenFile} />
@@ -88,7 +88,7 @@ export function TeachingEmptyState({ onAdd, onOpenFile, onSearch, onBrowse, sear
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     scroll: { flex: 1 },
-    root: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xxl, paddingTop: spacing.xxxl, paddingBottom: FAB_CLEARANCE },
+    root: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xxl, paddingTop: spacing.xxxl, paddingBottom: spacing.xxl },
     tile: {
       width: 56,
       height: 56,
@@ -99,7 +99,7 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    title: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, marginTop: spacing.lg, textAlign: 'center' },
+    title: { ...type.heading, letterSpacing: -1.1, fontSize: type.size.display, color: c.text, marginTop: spacing.lg, textAlign: 'center' },
     body: { ...type.body, fontSize: type.size.md, lineHeight: 19, color: c.textMuted, marginTop: spacing.sm, textAlign: 'center', maxWidth: 300 },
     actions: { marginTop: spacing.xl, alignSelf: 'stretch', gap: spacing.sm },
     divider: { marginTop: spacing.xl, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: spacing.md },

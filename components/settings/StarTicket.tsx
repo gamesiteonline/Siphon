@@ -8,15 +8,15 @@ import { ThemeColors } from '../../constants/theme';
 import { PixelSprite, TicketShell } from './TicketShell';
 import { useReduceMotion } from '../motion';
 
-export const REPO_URL = 'https://github.com/Kaos599/Maglev';
+export const REPO_URL = 'https://github.com/gamesiteonline/Siphon';
 
 const starTicketCopy = {
   top: 'FREE · NO ADS · OPEN SOURCE',
-  title: 'Like Maglev? Give it a star',
+  title: 'Like Siphon? Give it a star',
   body: 'It takes a second on GitHub and helps others find the app.',
   stub: 'STAR',
-  label: 'Like Maglev? Give it a star on GitHub',
-  hint: 'Opens Maglev on GitHub',
+  label: 'Like Siphon? Give it a star on GitHub',
+  hint: 'Opens Siphon on GitHub',
 } as const;
 
 const BURST_STEPS = 4;

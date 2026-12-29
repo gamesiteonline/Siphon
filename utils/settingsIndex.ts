@@ -158,13 +158,13 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "about-built-by",
-    "Based on Maglev by Kaos",
+    "Developed by Fahad Mohammed",
     "about",
     "About",
     [
     "author",
     "developer",
-    "kaos",
+    "fahad mohammed",
     "gamesiteonline",
     "source code",
     "github",
@@ -172,10 +172,10 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "about-reddit",
-    "Reddit community",
+    "Feedback and support",
     "about",
     "About",
-    ["reddit", "community", "subreddit", "forum", "chat", "help", "questions", "maglevdownloader"],
+    ["reddit", "community", "subreddit", "forum", "chat", "help", "questions", "siphon"],
   ),
   e(
     "about-crash-log",

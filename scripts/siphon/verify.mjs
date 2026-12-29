@@ -12,7 +12,7 @@ assert(!read('app/_layout.tsx').includes('startUpdates('));
 assert(read('app/_layout.tsx').includes('startListUpdates('));
 assert.match(read('components/browser/QuickSites.tsx'),/www\.pinterest\.com/);
 assert.match(read('components/HeaderBar.tsx'),/cruising=\{dash\} tappable arrive/);
-assert.match(read('components/HeaderBar.tsx'),/SIPHON/);
+assert.match(read('components/HeaderBar.tsx'),/Siphon/);
 assert.match(read('components/brand/MaglevMark.tsx'),/siphon-jet\.png/);
 assert.equal(config.android.adaptiveIcon.foregroundImage, config.icon);
 assert(config.icon.endsWith('siphon-icon.png'));
@@ -36,3 +36,9 @@ for(const a of [drift,thrust]){
 }
 assert(trails.every(t=>t.offset>0&&t.offset+0.17<1));
 console.log('Siphon identity, update isolation, shortcuts and header motion passed');
+assert.equal(config.extra.privacyUrl,'https://gamesiteonline.github.io/Siphon/docs/privacy.html');
+assert.equal(config.extra.homepage,'https://gamesiteonline.github.io/Siphon/');
+for (const f of ['app/settings/about.tsx','constants/aboutCopy.ts','components/settings/StarTicket.tsx','utils/helpLinks.ts','utils/lists/check.ts','utils/update/check.ts']) {
+ assert.doesNotMatch(read(f), /Kaos599|harshdayal\.dev|Based on Maglev|Maglev website|Maglev privacy policy|MaglevDownloader/i, f)
+}
+assert.match(read('app/settings/about.tsx'), /Fahad Mohammed/)
