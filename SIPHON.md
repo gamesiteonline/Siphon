@@ -1,0 +1,17 @@
+# Siphon by gamesiteonline
+
+Siphon 1.0.0 is an independent Android fork of [Maglev](https://github.com/Kaos599/Maglev/tree/de80a1dcf3865e2352f253a4783e006f95d6b5ea) by Kaos and contributors. Changes made 29 December 2026. GPL-3.0 terms and copyright notices are in LICENSE and the respective vendor directories. The rest of the upstream documentation describes Maglev. Its publishing workflows and update channels are not Siphon distribution channels.
+
+## Using the app
+
+Siphon installs as `com.gamesiteonline.siphon` alongside Maglev, with its own history, settings, and Download/Siphon folder. On Transfers, tap the jet beside SIPHON to launch it. Android's Remove animations suppresses movement. Open the plus menu to add a link, file or magnet. On an empty list or a new browser tab, Quick access opens Pinterest and five other sites without preloading them. Share a pin or paste its link and choose Photo for pictures. Availability depends on site access, extractor support and the post. Use media you are entitled to save. DRM and live streams are unsupported.
+
+Settings → Speed and sharing shows measured activity. Individual link details show connection counts when the server supports multiple ranges. With an idle fast connection, the engine can subdivide a large remaining range sooner. Aligned full write blocks can skip a memory copy. Neither change guarantees higher internet throughput. The preview is a motion study with sample files and speeds.
+
+## Source and release
+
+Use a fresh checkout on Linux with Node 24, JDK 17, Android platform 37.0, build-tools 37.0.0, CMake 3.22.1, NDK 27.1.12297006, Rust 1.100.0 with the three Android targets in the toolchain file, and cargo-ndk 4.1.2. Set JAVA_HOME, ANDROID_HOME and ANDROID_NDK_HOME. Run `bash scripts/siphon/build.sh`. The prebuild step generates the Android project. Network access is needed to obtain the locked dependencies and external filter data. The app's Android namespace differs from the unchanged internal JNI namespace.
+
+The raw local build is for testing. The signing script requires zip and unzip. It strips incomplete 32-bit Intel libraries from the universal APK, realigns it and verifies that every advertised architecture has the app, engine and Python libraries. To sign for distribution, set SIPHON_KEYSTORE and SIPHON_PASSWORD_FILE to private paths outside this tree. Run `bash scripts/siphon/sign.sh input.apk output.apk` on the universal APK under android/app/build/outputs/apk/release. Keep an encrypted backup of the signing key and its password separately. Only distribute the signed APK, public certificate, corresponding source and notices. Future releases require the same signer and increasing version codes. The Siphon release key and its password are kept outside the source. The inherited Maglev CI test key is public and unrelated to Siphon signing. Siphon does not install Maglev releases.
+
+To reproduce the standalone motion study, run `node scripts/siphon/preview.mjs`. The two jet illustrations were adapted from the supplied references. The logo on the launcher and the animated toolbar jet are separate assets. Source for the app's Android changes lives in app, components, modules, plugins, constants, context and utils. Download engine changes are in native/maglev-core/src/http_dl. Upstream tests that assert the previous name, screens and distribution workflow are not a release checklist for this fork.

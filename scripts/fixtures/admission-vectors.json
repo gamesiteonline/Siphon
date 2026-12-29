@@ -1,0 +1,1090 @@
+[
+  {
+    "name": "fits factor 1 well inside budget",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 1,
+    "selectionBytes": 2147483648,
+    "expect": "Fits"
+  },
+  {
+    "name": "fits factor 2 (staged) inside budget",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 2,
+    "selectionBytes": 2147483648,
+    "expect": "Fits"
+  },
+  {
+    "name": "tight factor 1 halfway into the band",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 1,
+    "selectionBytes": 9990832128,
+    "expect": "Tight"
+  },
+  {
+    "name": "tight factor 2 (staged) halfway into the band",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 2,
+    "selectionBytes": 4995416064,
+    "expect": "Tight"
+  },
+  {
+    "name": "boundary: need == budget - 1 GB is Fits",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 1,
+    "selectionBytes": 9453961216,
+    "expect": "Fits"
+  },
+  {
+    "name": "boundary: need == budget - 1 GB + 1 is Tight",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 1,
+    "selectionBytes": 9453961217,
+    "expect": "Tight"
+  },
+  {
+    "name": "boundary: need == budget is Tight",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 1,
+    "selectionBytes": 10527703040,
+    "expect": "Tight"
+  },
+  {
+    "name": "boundary: need == budget + 1 is DoesntFit",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 1,
+    "selectionBytes": 10527703041,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "staged factor 2 doubles need into DoesntFit",
+    "freeBytes": 10737418240,
+    "pendingNeed": 0,
+    "stagingFactor": 2,
+    "selectionBytes": 6442450944,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "pending need 5 GB pushes 4 GB to Tight",
+    "freeBytes": 10737418240,
+    "pendingNeed": 5368709120,
+    "stagingFactor": 1,
+    "selectionBytes": 4294967296,
+    "expect": "Tight"
+  },
+  {
+    "name": "pending need 5 GB, 5 GB selection is DoesntFit",
+    "freeBytes": 10737418240,
+    "pendingNeed": 5368709120,
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "pending need with staging still fits when room allows",
+    "freeBytes": 21474836480,
+    "pendingNeed": 5368709120,
+    "stagingFactor": 2,
+    "selectionBytes": 3221225472,
+    "expect": "Fits"
+  },
+  {
+    "name": "zero free space and zero selection is DoesntFit (budget below zero)",
+    "freeBytes": 0,
+    "pendingNeed": 0,
+    "stagingFactor": 1,
+    "selectionBytes": 0,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "link downloading holds its remaining bytes",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "downloading",
+        "size": 6442450944,
+        "downloaded": 1073741824,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 5368709120,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "link queued holds its whole size",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "queued",
+        "size": 6442450944,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 6442450944,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "link resolving with a known size holds it",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "resolving",
+        "size": 6442450944,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 6442450944,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "link paused by the user holds nothing (pausing makes room)",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "paused",
+        "size": 6442450944,
+        "downloaded": 2147483648,
+        "errorCode": null,
+        "httpStatus": null,
+        "pausedBy": "user"
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 6442450944,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "link paused because storage was full still holds its bytes",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "paused",
+        "size": 6442450944,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null,
+        "pausedBy": "storage_full"
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 6442450944,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "finished link holds nothing",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "finished",
+        "size": 6442450944,
+        "downloaded": 6442450944,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "verifying link holds nothing (all bytes written)",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "verifying",
+        "size": 6442450944,
+        "downloaded": 6442450944,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "needs_link holds nothing",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "needs_link",
+        "size": 6442450944,
+        "downloaded": 1073741824,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "link with unknown size holds nothing",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "downloading",
+        "size": null,
+        "downloaded": 3221225472,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "link with size 0 holds nothing",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "downloading",
+        "size": 0,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "link downloaded past its size holds nothing",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "downloading",
+        "size": 1073741824,
+        "downloaded": 2147483648,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "stream estimate counts like a size",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "downloading",
+        "size": 6442450944,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null,
+        "stream": true
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 6442450944,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "link paused by the Wi-Fi rule still holds its bytes",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "paused",
+        "pausedBy": "wifi_only",
+        "size": 6442450944,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 6442450944,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "torrent paused by the user holds nothing (the engine checks its resume for space)",
+    "freeBytes": 10737418240,
+    "torrents": [
+      {
+        "finished": false,
+        "pausedBy": "user",
+        "includedBytes": 8589934592,
+        "downloadedBytes": 1073741824
+      }
+    ],
+    "downloads": [],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "torrent paused by the storage rule still holds its bytes",
+    "freeBytes": 10737418240,
+    "torrents": [
+      {
+        "finished": false,
+        "pausedBy": "storage_full",
+        "includedBytes": 8589934592,
+        "downloadedBytes": 1073741824
+      }
+    ],
+    "downloads": [],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 7516192768,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "link in a retryable NETWORK error holds its bytes",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "error",
+        "size": 6442450944,
+        "downloaded": 1073741824,
+        "errorCode": "NETWORK",
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 5368709120,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "link in an HTTP 503 error holds its bytes",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "error",
+        "size": 6442450944,
+        "downloaded": 0,
+        "errorCode": "HTTP_STATUS",
+        "httpStatus": 503
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 6442450944,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "link in an HTTP 404 error holds nothing",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "error",
+        "size": 6442450944,
+        "downloaded": 0,
+        "errorCode": "HTTP_STATUS",
+        "httpStatus": 404
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "link in FILE_CHANGED error holds nothing",
+    "freeBytes": 10737418240,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "error",
+        "size": 6442450944,
+        "downloaded": 0,
+        "errorCode": "FILE_CHANGED",
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "two links and a torrent add up",
+    "freeBytes": 21474836480,
+    "torrents": [
+      {
+        "finished": false,
+        "includedBytes": 4294967296,
+        "downloadedBytes": 1073741824
+      },
+      {
+        "finished": true,
+        "includedBytes": 9663676416,
+        "downloadedBytes": 9663676416
+      }
+    ],
+    "downloads": [
+      {
+        "state": "downloading",
+        "size": 5368709120,
+        "downloaded": 1073741824,
+        "errorCode": null,
+        "httpStatus": null
+      },
+      {
+        "state": "paused",
+        "size": 3221225472,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 10737418240,
+    "expectPendingNeed": 10737418240,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "two links and a torrent still leave room",
+    "freeBytes": 32212254720,
+    "torrents": [
+      {
+        "finished": false,
+        "includedBytes": 4294967296,
+        "downloadedBytes": 1073741824
+      }
+    ],
+    "downloads": [
+      {
+        "state": "downloading",
+        "size": 5368709120,
+        "downloaded": 1073741824,
+        "errorCode": null,
+        "httpStatus": null
+      },
+      {
+        "state": "paused",
+        "size": 3221225472,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 1,
+    "selectionBytes": 10737418240,
+    "expectPendingNeed": 10737418240,
+    "expect": "Fits"
+  },
+  {
+    "name": "staged: pending is not doubled, the selection is",
+    "freeBytes": 17179869184,
+    "torrents": [],
+    "downloads": [
+      {
+        "state": "downloading",
+        "size": 4294967296,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "stagingFactor": 2,
+    "selectionBytes": 5905580032,
+    "expectPendingNeed": 4294967296,
+    "expect": "Tight"
+  },
+  {
+    "name": "staged to an SD card: 50 GB checked once on each drive (60 GB phone, 200 GB card)",
+    "freeBytes": 64424509440,
+    "pendingNeed": 0,
+    "space": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "targetFreeBytes": 214748364800
+    },
+    "expectStagingFactor": 1,
+    "selectionBytes": 53687091200,
+    "expect": "Fits"
+  },
+  {
+    "name": "staged to an SD card that is the smaller drive: the card must hold it",
+    "freeBytes": 42949672960,
+    "pendingNeed": 0,
+    "space": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "targetFreeBytes": 42949672960
+    },
+    "expectStagingFactor": 1,
+    "selectionBytes": 53687091200,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "staged to a card named by its media_rw path is another drive too",
+    "freeBytes": 64424509440,
+    "pendingNeed": 0,
+    "space": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/mnt/media_rw/1234-ABCD/Movies",
+      "targetFreeBytes": 214748364800
+    },
+    "expectStagingFactor": 1,
+    "selectionBytes": 53687091200,
+    "expect": "Fits"
+  },
+  {
+    "name": "staged to a phone folder: the file and its copy share one drive, twice the size",
+    "freeBytes": 64424509440,
+    "pendingNeed": 0,
+    "space": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/emulated/0/Movies",
+      "targetFreeBytes": 64424509440
+    },
+    "expectStagingFactor": 2,
+    "selectionBytes": 53687091200,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "staged, the chosen folder has no path: twice the size, a doubt never lets too much in",
+    "freeBytes": 64424509440,
+    "pendingNeed": 0,
+    "space": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": null,
+      "targetFreeBytes": null
+    },
+    "expectStagingFactor": 2,
+    "selectionBytes": 53687091200,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "staged to a card whose free space could not be read: twice the size",
+    "freeBytes": 64424509440,
+    "pendingNeed": 0,
+    "space": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "targetFreeBytes": null
+    },
+    "expectStagingFactor": 2,
+    "selectionBytes": 53687091200,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "a card folder written straight to is never doubled",
+    "freeBytes": 64424509440,
+    "pendingNeed": 0,
+    "space": {
+      "mode": "direct",
+      "path": "/storage/1234-ABCD/Download/Maglev"
+    },
+    "expectStagingFactor": 1,
+    "selectionBytes": 53687091200,
+    "expect": "Fits"
+  },
+  {
+    "name": "card: a finished 30 GB staged file still waiting for its copy owes the card its size (phone 100 GB, card 40 GB)",
+    "drives": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "freeBytes": 107374182400,
+      "targetFreeBytes": 42949672960,
+      "totalBytes": 274877906944
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "folder": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+        "state": "finished",
+        "size": 32212254720,
+        "downloaded": 32212254720,
+        "errorCode": null,
+        "httpStatus": null,
+        "copyPending": true
+      }
+    ],
+    "selectionBytes": 32212254720,
+    "expectPendingNeed": 0,
+    "expectCardOwed": 32212254720,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "card: once that file is copied it owes the card nothing",
+    "drives": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "freeBytes": 107374182400,
+      "targetFreeBytes": 42949672960,
+      "totalBytes": 274877906944
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "folder": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+        "state": "finished",
+        "size": 32212254720,
+        "downloaded": 32212254720,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "selectionBytes": 32212254720,
+    "expectPendingNeed": 0,
+    "expectCardOwed": 0,
+    "expect": "Fits"
+  },
+  {
+    "name": "card: a staged download owes the phone what is left and the card its full size",
+    "drives": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "freeBytes": 107374182400,
+      "targetFreeBytes": 42949672960,
+      "totalBytes": 274877906944
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "folder": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+        "state": "downloading",
+        "size": 32212254720,
+        "downloaded": 10737418240,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "selectionBytes": 32212254720,
+    "expectPendingNeed": 21474836480,
+    "expectCardOwed": 32212254720,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "card: the same staged download leaves room on the card for 5 GB more",
+    "drives": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "freeBytes": 107374182400,
+      "targetFreeBytes": 42949672960,
+      "totalBytes": 274877906944
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "folder": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+        "state": "downloading",
+        "size": 32212254720,
+        "downloaded": 10737418240,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "selectionBytes": 5368709120,
+    "expectPendingNeed": 21474836480,
+    "expectCardOwed": 32212254720,
+    "expect": "Fits"
+  },
+  {
+    "name": "card: a staged torrent owes its full size, a copy the card can never hold owes nothing",
+    "drives": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "freeBytes": 107374182400,
+      "targetFreeBytes": 42949672960,
+      "totalBytes": 274877906944
+    },
+    "torrents": [
+      {
+        "outputFolder": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+        "finished": false,
+        "includedBytes": 21474836480,
+        "downloadedBytes": 5368709120
+      },
+      {
+        "outputFolder": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+        "finished": true,
+        "includedBytes": 6442450944,
+        "downloadedBytes": 6442450944,
+        "copyFailed": true,
+        "copyFailedReason": "too_big"
+      }
+    ],
+    "downloads": [],
+    "selectionBytes": 19864223744,
+    "expectPendingNeed": 16106127360,
+    "expectCardOwed": 21474836480,
+    "expect": "Tight"
+  },
+  {
+    "name": "card: a copy that failed on a full card still owes the card its size",
+    "drives": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "freeBytes": 107374182400,
+      "targetFreeBytes": 42949672960,
+      "totalBytes": 274877906944
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "folder": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+        "state": "finished",
+        "size": 10737418240,
+        "downloaded": 10737418240,
+        "errorCode": null,
+        "httpStatus": null,
+        "copyFailed": true,
+        "copyFailedReason": "card_full"
+      }
+    ],
+    "selectionBytes": 32212254720,
+    "expectPendingNeed": 0,
+    "expectCardOwed": 10737418240,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "card: the phone decides when it has less room than the card",
+    "drives": {
+      "mode": "staging",
+      "path": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "stagingRoot": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+      "targetPath": "/storage/1234-ABCD/Movies",
+      "freeBytes": 32212254720,
+      "targetFreeBytes": 214748364800,
+      "totalBytes": 274877906944
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "folder": "/storage/emulated/0/Android/data/com.maglev/files/Download/Staging",
+        "state": "downloading",
+        "size": 21474836480,
+        "downloaded": 0,
+        "errorCode": null,
+        "httpStatus": null
+      }
+    ],
+    "selectionBytes": 9663676416,
+    "expectPendingNeed": 21474836480,
+    "expectCardOwed": 21474836480,
+    "expect": "Tight"
+  },
+  {
+    "name": "staging to B with 8 GiB download awaiting card A",
+    "drives": {
+      "mode": "staging",
+      "path": "/data/Staging",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736,
+      "stagingRoot": "/data/Staging",
+      "targetPath": "/storage/B/Movies",
+      "targetFreeBytes": 10737418240
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "copyPending": true,
+        "state": "finished",
+        "size": 8589934592,
+        "downloaded": 8589934592,
+        "folder": "/data/Staging/.picked/a"
+      }
+    ],
+    "expectPendingNeed": 0,
+    "expectCardOwed": 0,
+    "selectionBytes": 4294967296,
+    "expect": "Fits"
+  },
+  {
+    "name": "staging to A with 8 GiB download awaiting card A",
+    "drives": {
+      "mode": "staging",
+      "path": "/data/Staging",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736,
+      "stagingRoot": "/data/Staging",
+      "targetPath": "/storage/A/Movies",
+      "targetFreeBytes": 10737418240
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "copyPending": true,
+        "state": "finished",
+        "size": 8589934592,
+        "downloaded": 8589934592,
+        "folder": "/data/Staging/.picked/a"
+      }
+    ],
+    "expectPendingNeed": 0,
+    "expectCardOwed": 8589934592,
+    "selectionBytes": 4294967296,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "direct to A with 8 GiB download awaiting card A",
+    "drives": {
+      "mode": "direct",
+      "path": "/storage/A/Movies",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "copyPending": true,
+        "state": "finished",
+        "size": 8589934592,
+        "downloaded": 8589934592,
+        "folder": "/data/Staging/.picked/a"
+      }
+    ],
+    "expectPendingNeed": 8589934592,
+    "expectCardOwed": 0,
+    "selectionBytes": 4294967296,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "direct to B with 8 GiB download awaiting card A",
+    "drives": {
+      "mode": "direct",
+      "path": "/storage/B/Movies",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "copyPending": true,
+        "state": "finished",
+        "size": 8589934592,
+        "downloaded": 8589934592,
+        "folder": "/data/Staging/.picked/a"
+      }
+    ],
+    "expectPendingNeed": 0,
+    "expectCardOwed": 0,
+    "selectionBytes": 4294967296,
+    "expect": "Fits"
+  },
+  {
+    "name": "staging to B with 8 GiB torrent awaiting card A",
+    "drives": {
+      "mode": "staging",
+      "path": "/data/Staging",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736,
+      "stagingRoot": "/data/Staging",
+      "targetPath": "/storage/B/Movies",
+      "targetFreeBytes": 10737418240
+    },
+    "torrents": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "copyPending": true,
+        "finished": true,
+        "includedBytes": 8589934592,
+        "downloadedBytes": 8589934592,
+        "outputFolder": "/data/Staging/.picked/a/sub"
+      }
+    ],
+    "downloads": [],
+    "expectPendingNeed": 0,
+    "expectCardOwed": 0,
+    "selectionBytes": 4294967296,
+    "expect": "Fits"
+  },
+  {
+    "name": "direct to A with 8 GiB torrent awaiting card A",
+    "drives": {
+      "mode": "direct",
+      "path": "/storage/A/Movies",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736
+    },
+    "torrents": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "copyPending": true,
+        "finished": true,
+        "includedBytes": 8589934592,
+        "downloadedBytes": 8589934592,
+        "outputFolder": "/data/Staging/.picked/a/sub"
+      }
+    ],
+    "downloads": [],
+    "expectPendingNeed": 8589934592,
+    "expectCardOwed": 0,
+    "selectionBytes": 4294967296,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "staging to A with 8 GiB copy at 75 percent",
+    "drives": {
+      "mode": "staging",
+      "path": "/data/Staging",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736,
+      "stagingRoot": "/data/Staging",
+      "targetPath": "/storage/A/Movies",
+      "targetFreeBytes": 10737418240
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "copyPending": true,
+        "state": "finished",
+        "size": 8589934592,
+        "downloaded": 8589934592,
+        "folder": "/data/Staging/.picked/a",
+        "copyProgress": 0.75
+      }
+    ],
+    "expectPendingNeed": 0,
+    "expectCardOwed": 2147483648,
+    "selectionBytes": 4294967296,
+    "expect": "Fits"
+  },
+  {
+    "name": "direct to A with 8 GiB copy at 75 percent",
+    "drives": {
+      "mode": "direct",
+      "path": "/storage/A/Movies",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "copyPending": true,
+        "state": "finished",
+        "size": 8589934592,
+        "downloaded": 8589934592,
+        "folder": "/data/Staging/.picked/a",
+        "copyProgress": 0.75
+      }
+    ],
+    "expectPendingNeed": 2147483648,
+    "expectCardOwed": 0,
+    "selectionBytes": 4294967296,
+    "expect": "Fits"
+  },
+  {
+    "name": "staging to A while verifying an 8 GiB staged link",
+    "drives": {
+      "mode": "staging",
+      "path": "/data/Staging",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736,
+      "stagingRoot": "/data/Staging",
+      "targetPath": "/storage/A/Movies",
+      "targetFreeBytes": 10737418240
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "state": "verifying",
+        "size": 8589934592,
+        "downloaded": 8589934592,
+        "folder": "/data/Staging/.picked/a"
+      }
+    ],
+    "expectPendingNeed": 0,
+    "expectCardOwed": 8589934592,
+    "selectionBytes": 4294967296,
+    "expect": "DoesntFit"
+  },
+  {
+    "name": "direct to A while verifying an 8 GiB staged link",
+    "drives": {
+      "mode": "direct",
+      "path": "/storage/A/Movies",
+      "freeBytes": 10737418240,
+      "totalBytes": 68719476736
+    },
+    "torrents": [],
+    "downloads": [
+      {
+        "copyTargetPath": "/mnt/media_rw/a/One",
+        "state": "verifying",
+        "size": 8589934592,
+        "downloaded": 8589934592,
+        "folder": "/data/Staging/.picked/a"
+      }
+    ],
+    "expectPendingNeed": 8589934592,
+    "expectCardOwed": 0,
+    "selectionBytes": 4294967296,
+    "expect": "DoesntFit"
+  }
+]

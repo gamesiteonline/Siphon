@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact Siphon jet for the native share sheet. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="39dp" android:height="20dp"
+    android:viewportWidth="78" android:viewportHeight="40">
+    <path android:fillColor="#00E5FF" android:pathData="M0,16 L48,15 L48,18 Z M4,24 L48,22 L48,25 Z M17,3 L43,1 L43,3 Z M17,37 L43,37 L43,39 Z" />
+    <path android:fillColor="#424C58" android:strokeColor="#62EFFF" android:strokeWidth="1.2"
+        android:pathData="M35,20 L45,16 L47,12 L41,3 L45,1 L60,13 L77,20 L60,27 L45,39 L41,37 L47,28 L45,24 Z" />
+    <path android:fillColor="#BFCAD4" android:pathData="M35,20 L57,17 L77,20 Z M45,1 L60,13 L56,13 Z M45,39 L60,27 L56,27 Z"/>
+    <path android:fillColor="#131F2B" android:pathData="M35,20 L77,20 L57,23 Z M45,16 L54,14 L58,17 Z M45,24 L54,26 L58,23 Z"/>
+    <path android:fillColor="#9EFBFF" android:pathData="M61,18 L65,20 L61,22 L59,20 Z"/>
+</vector>

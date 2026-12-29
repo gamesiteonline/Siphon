@@ -1,0 +1,74 @@
+package com.maglev.engine
+
+import java.security.KeyStore
+import java.security.KeyStoreException
+import java.security.UnrecoverableKeyException
+import javax.crypto.SecretKey
+
+/**
+ * One way for every store to get its Keystore key without ever replacing a key it could not read yet.
+ * A new key replaces the old one and every value sealed with the old key can never be opened again, so:
+ * - An alias that exists but gives no usable key throws ([KeyStoreException]): the same "try later" as other Keystore errors.
+ * - A missing alias makes a new key only when the store holds no sealed data. On Android 12 and later
+ *   `containsAlias` also says false when the Keystore errs for a moment, so "missing" with data still stored is
+ *   "try later" too.
+ * - Making a key runs under one lock, so two first saves cannot each make a key.
+ */
+internal object KeystoreKey {
+    private const val ANDROID_KEYSTORE = "AndroidKeyStore"
+    private const val SECOND_TRY_MS = 300L
+    private val lock = Any()
+
+    private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+
+    /** The key for [alias]. [make] runs only when there is no key and [sealedDataExists] is false. */
+    fun obtain(alias: String, sealedDataExists: Boolean, make: () -> SecretKey): SecretKey = synchronized(lock) {
+        val ks = keyStore()
+        if (ks.containsAlias(alias)) {
+            return ks.getKey(alias, null) as? SecretKey
+                ?: throw KeyStoreException("The Keystore key exists but could not be read yet")
+        }
+        if (sealedDataExists) throw KeyStoreException("The Keystore key is missing but sealed data is still stored")
+        make()
+    }
+
+    /**
+     * The key for a save the user asked for. If the key stays unreadable across a second try, the key and the stale
+     * data sealed with it ([onReset]) are dropped and a new key is made, so a save is never stuck for good. Never call
+     * this from the background.
+     *
+     * A store that keeps the sealed data can pass [beforeReset] to persist its invalidation marks. An exception from
+     * this callback aborts before deletion. The callback and replacement run under the same lock as the second try.
+     */
+    fun obtainForSave(
+        alias: String,
+        sealedDataExists: Boolean,
+        make: () -> SecretKey,
+        beforeReset: (() -> Unit)? = null,
+        onReset: () -> Unit = {},
+    ): SecretKey {
+        tryObtainForSave(alias, sealedDataExists, make)?.let { return it }
+        try { Thread.sleep(SECOND_TRY_MS) } catch (_: InterruptedException) { }
+        if (beforeReset != null) return synchronized(lock) {
+            tryObtainForSave(alias, sealedDataExists, make)?.let { return@synchronized it }
+            beforeReset()
+            keyStore().deleteEntry(alias)
+            onReset()
+            obtain(alias, false, make)
+        }
+        tryObtainForSave(alias, sealedDataExists, make)?.let { return it }
+        synchronized(lock) {
+            try { keyStore().deleteEntry(alias) } catch (_: Exception) { }
+            onReset()
+        }
+        return obtain(alias, false, make)
+    }
+
+    private fun tryObtainForSave(alias: String, sealedDataExists: Boolean, make: () -> SecretKey): SecretKey? = try {
+        obtain(alias, sealedDataExists, make)
+    } catch (_: KeyStoreException) {
+        null
+    } catch (_: UnrecoverableKeyException) {
+        null
+    }
+}

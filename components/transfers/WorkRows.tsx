@@ -1,0 +1,316 @@
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import type { VideoJob, VideoQueue } from 'maglev-engine';
+import { useTheme } from '../../context/ThemeContext';
+import { ThemeColors, radius, spacing, type } from '../../constants/theme';
+import { PLAYLIST_COPY as C, linkBatchCopy as BC, quickShareCopy, signInCopy, videoReadErrorTitle, workRowCopy } from '../../constants/copy';
+import { Button, PressableScale, ProgressBar, type ButtonVariant } from '../ui';
+import { OPTIONS_COPY } from '../../utils/downloadOptions';
+import { addedCount, alreadyCount, bulkRetryCount, safeBulkRetryCount, canTryWithAccount, failedCount, isPlaylistUrl, reselectPost, needAccountCount, notAddedCount, unreachedCount } from '../../utils/videoPlaylist';
+import { CARD_TOO_BIG_TEXT } from '../../utils/downloadCopy';
+import { isMusicLink, isPostLink, linkKind, videoSiteErrorMessage } from '../../utils/videoSites';
+import { BROWSER_ACTION_ACCESSIBILITY_LABEL, isSignInCode } from '../../utils/signIn';
+import { openBrowser } from '../../utils/browser/openBrowser';
+import type { TransferFilter } from './model';
+import { batchCanUndo, listStoppedLine, queueAllAdded, queueLive, queuePaused, type VideoWork } from './useVideoWork';
+
+type Tone = 'muted' | 'download' | 'warning' | 'danger';
+
+interface RowButton {
+  label: string;
+  onPress: () => void;
+  variant: ButtonVariant;
+  /** A call for this queue is in flight: one tap at a time. */
+  disabled?: boolean;
+  accessibilityLabel?: string;
+}
+
+export interface WorkRow {
+  key: string;
+  /** Still working (adding, reading, removing): shown under Active. The rest ended with something to fix. */
+  working: boolean;
+  /** Held by Stop Maglev: shown as Paused, with Resume. Neither working nor an error. */
+  paused?: boolean;
+  name: string;
+  line: string;
+  tone: Tone;
+  /** 0 to 1, or null for no bar. */
+  progress: number | null;
+  indeterminate: boolean;
+  buttons: RowButton[];
+  onPress?: () => void;
+}
+
+/**
+ * Which rows a filter pill shows: work still going under Downloading, work that needs you under Errors. Seeding,
+ * Paused shows the rows Stop Maglev holds; Seeding and Done show none (a batch that finished well is a toast, not a row).
+ */
+export function rowShown(working: boolean, filter: TransferFilter, paused = false): boolean {
+  if (filter === 'all') return true;
+  if (paused) return filter === 'paused';
+  if (filter === 'downloading') return working;
+  if (filter === 'errors') return !working;
+  return false;
+}
+
+/**
+ * One row per playlist queue or link batch that ended with something to fix, and per shared-video job, in the list
+ * above the transfers. A queue still adding is on the message bar; one that went in whole was a toast.
+ */
+export function useWorkRows(work: VideoWork): WorkRow[] {
+  const router = useRouter();
+  const { queues, jobs, busy, retryRefused } = work;
+  return useMemo(() => {
+    const now = Date.now();
+    const openQueue = (id: string) => router.push({ pathname: '/choose-videos', params: { queue: id } });
+    const rows: WorkRow[] = [];
+    queues.forEach((q) => {
+      if (queueAllAdded(q) && !q.cleanupPending) return;
+      // Held by Stop Maglev: nothing runs, so it says Paused (not Adding) until Resume or Resume all.
+      if (queuePaused(q)) {
+        rows.push({
+          key: 'q:' + q.id,
+          working: false,
+          paused: true,
+          name: q.title || (q.batch ? workRowCopy.links : C.title),
+          line: q.omittedVideos ? workRowCopy.paused + '\n' + C.omittedVideos(q.omittedVideos) : workRowCopy.paused,
+          tone: 'muted',
+          progress: null,
+          indeterminate: false,
+          buttons: [{ label: workRowCopy.resume, variant: 'secondary', onPress: () => void work.resume(q.id), disabled: !!busy[q.id] }],
+          onPress: () => openQueue(q.id),
+        });
+        return;
+      }
+      // Still adding, or taking back what Undo removes: that is on the message bar, with its buttons.
+      if (queueLive(q) || q.state === 'undoing') return;
+      const off = !!busy[q.id];
+      const canUndo = batchCanUndo(q, now);
+      const undo: RowButton[] = canUndo ? [{ label: BC.undo, variant: 'ghost', onPress: () => void work.undo(q.id) }] : [];
+      const name = q.title || (q.batch ? workRowCopy.links : C.title);
+      let line: string;
+      const extra: string[] = [];
+      let failures = 0;
+      let unreached = 0;
+      if (q.state === 'undoIncomplete') {
+        line = BC.summaryUndoIncomplete;
+      } else if (q.batch) {
+        const c = q.counts;
+        const failed = (c?.failed ?? 0) + (c?.timeout ?? 0);
+        line = BC.summary(c?.added ?? 0, q.total, failed);
+        Object.keys(q.stoppedSites ?? {}).forEach((site) => extra.push(BC.siteStopped(site)));
+      } else {
+        const added = addedCount(q.entries);
+        const requested = q.total + (q.omittedVideos ?? 0);
+        const already = alreadyCount(q.entries);
+        line =
+          q.state === 'full'
+            ? C.summary.full(added, requested, already)
+            : q.state === 'stopped'
+              ? C.summary.stopped(added, requested, already)
+              : C.summary.done(added, requested, notAddedCount(q.entries), already);
+        if (q.omittedVideos) extra.push(C.omittedVideos(q.omittedVideos));
+        const need = needAccountCount(q);
+        if (need > 0) extra.push(signInCopy.queueNeedAccount(need));
+        const stopped = listStoppedLine(q);
+        if (stopped) extra.push(stopped);
+        if (retryRefused[q.id]) extra.push(signInCopy.queueRetryFailed);
+        // Only the videos that failed or took too long: the ones the list never reached are not counted as failed.
+        // A site that blocks the reader isn't counted: Try again would only meet the same block.
+        failures = failedCount(q.entries, q.stoppedWhy);
+        unreached = unreachedCount(q);
+      }
+      // Only a finished list runs its failed videos again where it is; a stopped or full one is started over from its screen.
+      const reopen = q.state === 'undoIncomplete' ? null : reselectPost(q);
+      if (reopen) extra.push(C.oldSelection);
+      const bulkCount = bulkRetryCount(q);
+      const canRetryFailed = !reopen && !q.batch && q.state === 'done' && (bulkCount ?? safeBulkRetryCount(q)) > 0;
+      const buttons: RowButton[] = [];
+      if (q.state === 'undoIncomplete' && q.undoRetryable) buttons.push({ label: C.tryAgain, variant: 'secondary', onPress: () => void work.undo(q.id, true) });
+      if (q.cleanupPending) {
+        extra.push(C.cleanupFailed);
+        buttons.push({ label: C.showDetails, variant: 'secondary', onPress: () => openQueue(q.id) });
+      }
+      if (canRetryFailed) buttons.push({ label: unreached > 0 ? workRowCopy.resume : bulkCount === null ? C.tryAgain : C.tryAgainFailed(failures), variant: 'secondary', onPress: () => void work.retryFailed(q.id) });
+      if (q.state !== 'undoIncomplete' && !reopen && canTryWithAccount(q)) buttons.push({ label: signInCopy.queueTryWithAccount, variant: 'secondary', onPress: () => void work.tryWithAccount(q.id) });
+      if (buttons.length === 0) buttons.push({ label: C.showDetails, variant: 'secondary', onPress: () => openQueue(q.id) });
+      // Remove would forget the saved batch that Undo needs, so it waits for the window to end.
+      if (!canUndo && !q.cleanupPending && !q.undoRetryable) buttons.push({ label: workRowCopy.remove, variant: 'ghost', onPress: () => void work.dismiss(q.id) });
+      rows.push({
+        key: 'q:' + q.id,
+        working: false,
+        name,
+        line: [line, ...extra].join('\n'),
+        tone: q.state === 'full' ? 'danger' : 'warning',
+        progress: null,
+        indeterminate: false,
+        buttons: [...buttons, ...undo].map((b) => ({ ...b, disabled: off })),
+        onPress: () => openQueue(q.id),
+      });
+    });
+    for (const j of jobs) rows.push(jobRow(j, router, work));
+    return rows;
+  }, [queues, jobs, busy, retryRefused, work, router]);
+}
+
+/** The rows the filter pill and the name filter leave, the way they filter transfers. */
+export function filterRows(rows: readonly WorkRow[], filter: TransferFilter, query: string): WorkRow[] {
+  const q = query.trim().toLowerCase();
+  return rows.filter((r) => rowShown(r.working, filter, r.paused) && (!q || r.name.toLowerCase().includes(q)));
+}
+
+function jobFix(j: VideoJob, router: ReturnType<typeof useRouter>): RowButton | null {
+  const b = (label: string, onPress: () => void, accessibilityLabel?: string): RowButton => ({ label, onPress, variant: 'secondary', accessibilityLabel });
+  // Old jobs can still carry a browser action. A private link stays private even after its tab closes.
+  const action = j.private && j.action === 'open_browser' ? 'open' : j.action;
+  // Jobs saved before the file limit had its own action can still say Try again.
+  switch (j.code === 'FILE_TOO_LARGE' ? 'storage' : action) {
+    case 'open_browser':
+      return b(quickShareCopy.video.openInBrowser, () => openBrowser(router, { url: j.url }), BROWSER_ACTION_ACCESSIBILITY_LABEL);
+    case 'open':
+      return b(C.openJob, () => router.push({ pathname: '/download-options', params: { url: j.url, ...(j.private ? { private: '1' } : {}) } }));
+    case 'try_again':
+      return b(C.tryAgain, () => router.push({ pathname: '/add-download', params: { url: j.url, ...(j.private ? { private: '1' } : {}) } }));
+    case 'free_space':
+      return b(workRowCopy.freeSpace, () => router.push('/free-space'));
+    case 'update':
+      return b(workRowCopy.update, () => router.push('/settings/updates'));
+    case 'choose_videos':
+      return b(C.title, () => router.push({ pathname: '/choose-videos', params: { url: j.url, ...(j.private ? { private: '1' } : {}) } }));
+    case 'storage':
+      return b(quickShareCopy.video.openStorage, () => router.push('/settings/storage'));
+    default:
+      return null;
+  }
+}
+
+function jobRow(j: VideoJob, router: ReturnType<typeof useRouter>, work: VideoWork): WorkRow {
+  const name = j.title || j.url;
+  if (j.state === 'paused') {
+    return {
+      key: 'j:' + j.id,
+      working: false,
+      paused: true,
+      name,
+      line: workRowCopy.paused,
+      tone: 'muted',
+      progress: null,
+      indeterminate: false,
+      buttons: [
+        { label: workRowCopy.resume, variant: 'secondary', onPress: () => void work.resume(j.id), disabled: !!work.busy[j.id] },
+        { label: C.cancelJob, variant: 'secondary', onPress: () => void work.cancel(j.id) },
+      ],
+    };
+  }
+  if (j.state !== 'failed') {
+    // A share that started at once has no card to take it back once its bar is gone: Cancel stops it here.
+    return {
+      key: 'j:' + j.id,
+      working: true,
+      name,
+      line: j.state === 'reading'
+        ? isPlaylistUrl(j.url) ? C.reading : OPTIONS_COPY.readingFor(j.url, false)
+        : j.state === 'adding' ? C.jobAdding : C.jobWaiting,
+      tone: 'muted',
+      progress: 0,
+      indeterminate: true,
+      buttons: [{ label: C.cancelJob, variant: 'secondary', onPress: () => void work.cancel(j.id) }],
+    };
+  }
+  const fix = jobFix(j, router);
+  const remove: RowButton = { label: workRowCopy.remove, variant: 'ghost', onPress: () => void work.dismiss(j.id) };
+  // The line always says what happened; the video's own title is the row's name, so a title that reads like an alert
+  // is never mistaken for one from Maglev or the phone. A sign-in code names the problem in its own words.
+  let line: string;
+  if (isSignInCode(j.code)) {
+    const key = j.code === 'SIGN_IN_MISSING' && j.source === 'file' ? 'SIGN_IN_MISSING_FILE' : (j.code as string);
+    // On a post the refusal is about seeing it, not watching it, as the notification says.
+    line = j.code === 'SITE_SIGN_IN_REFUSED'
+      ? videoReadErrorTitle(j.code, isPostLink(j.url))
+      : (quickShareCopy.video.errorTitles as Record<string, string | undefined>)[key] ?? C.jobFailedTitle;
+  } else if (j.code === 'NO_SPACE') {
+    line = quickShareCopy.video.noSpaceTitle;
+  } else if (j.code === 'FILE_TOO_LARGE') {
+    line = CARD_TOO_BIG_TEXT;
+  } else if (j.action === 'storage') {
+    // A download folder the engine can't write to is not the video's fault: say what to fix instead.
+    line = quickShareCopy.video.storageBody;
+  } else {
+    line = videoSiteErrorMessage(j.code ?? undefined, j, isPostLink(j.url), isMusicLink(j.url), linkKind(j.url) === 'page');
+  }
+  return {
+    key: 'j:' + j.id,
+    working: false,
+    name,
+    line,
+    tone: isSignInCode(j.code) ? 'warning' : 'danger',
+    progress: null,
+    indeterminate: false,
+    buttons: fix ? [fix, remove] : [remove],
+  };
+}
+
+/** The rows, stacked with the list's own gap. Nothing when there are none. */
+export function WorkRows({ rows }: { rows: WorkRow[] }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  if (rows.length === 0) return null;
+  const toneColor: Record<Tone, string> = { muted: colors.textMuted, download: colors.download, warning: colors.warning, danger: colors.danger };
+  return (
+    <View style={styles.stack}>
+      {rows.map((r) => {
+        const body = (
+          <>
+            <Text style={styles.name} numberOfLines={1}>
+              {r.name}
+            </Text>
+            {r.progress !== null ? (
+              <View style={styles.bar}>
+                <ProgressBar progress={r.progress} indeterminate={r.indeterminate} decorative resetKey={r.key} />
+              </View>
+            ) : null}
+            <Text style={[styles.line, { color: toneColor[r.tone] }]}>{r.line}</Text>
+          </>
+        );
+        return (
+          <View key={r.key} style={styles.card} testID="work-row">
+            {r.onPress ? (
+              <PressableScale onPress={r.onPress} accessibilityRole="button" accessibilityLabel={`${r.name}. ${r.line}`} accessibilityHint={workRowCopy.openHint}>
+                {body}
+              </PressableScale>
+            ) : (
+              <View accessible accessibilityLabel={`${r.name}. ${r.line}`}>
+                {body}
+              </View>
+            )}
+            <View style={styles.actions}>
+              {r.buttons.map((b) => (
+                <Button key={b.label} label={b.label} accessibilityLabel={b.accessibilityLabel} variant={b.variant} disabled={b.disabled} onPress={b.onPress} />
+              ))}
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const makeStyles = (c: ThemeColors) =>
+  StyleSheet.create({
+    stack: { gap: spacing.sm, paddingBottom: spacing.sm },
+    card: {
+      marginHorizontal: spacing.lg,
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: radius.lg,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.sm,
+    },
+    name: { ...type.mono, fontSize: type.size.md, color: c.text },
+    bar: { marginTop: spacing.sm },
+    line: { ...type.mono, fontSize: type.size.sm, marginTop: spacing.xs },
+    actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
+  });
