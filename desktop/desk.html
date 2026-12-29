@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siphon · Download desk</title>
+<style>*{box-sizing:border-box}body{background:#090709;color:#f8efe6;font:16px system-ui;margin:8vh auto;width:min(90%,680px)}b{color:#ffac89}h1{font-size:clamp(50px,9vw,88px);line-height:1;letter-spacing:-.065em}form{display:flex;gap:10px;flex-wrap:wrap}input,button{padding:17px;border:1px solid #433537;border-radius:6px;color:inherit;background:#1c1719;font:inherit;min-width:0}input{flex:1 1 270px}button{background:#f8efe6;color:#161314;cursor:pointer;font-weight:bold}p,li{color:#cfbeb6;line-height:1.6}li{padding:14px 0;border-top:1px solid #433537;overflow-wrap:anywhere}li button{margin-left:12px;padding:8px}ul{padding:0;list-style:none}</style>
+<header><b>▟</b> Siphon &nbsp; / &nbsp; Desktop</header><h1>Download desk<b>.</b></h1>
+<form><input required type="url" aria-label="Direct file URL" placeholder="https://…"><button>Download ↓</button></form>
+<p>Paste a trusted direct file link. Files stay on this computer. Close the Siphon process to stop the local server.</p><ul aria-live="polite"></ul>
+<script>
+const form=document.querySelector('form'),input=document.querySelector('input')
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const url=input.value, row=document.createElement('li'),stop=document.createElement('button'),c=new AbortController()
+ row.textContent='Downloading from '+new URL(url).hostname+'…'
+ input.value='';stop.textContent='Cancel';stop.onclick=()=>c.abort();row.append(stop)
+ document.querySelector('ul').prepend(row)
+ try{const res=await fetch('/',{method:'POST',headers:{'X-Siphon':'1'},body:url,signal:c.signal});row.textContent=await res.text()}catch{row.textContent=c.signal.aborted?'Canceled':'Connection lost'}
+}
+</script></html>
