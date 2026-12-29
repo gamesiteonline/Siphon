@@ -35,14 +35,14 @@ const nativeErr = (code) => Object.assign(new Error(code), { code });
   const vid = (extra) => ({ index: 0, path: 'Show/Show.S01E02.1080p.mkv', length: 1000, progressBytes: 1000, included: true, ...extra });
 
   console.log('[a file becomes a path]');
-  check('folder + relative path', F.videoLocation('/storage/emulated/0/Download/Maglev', 'Show/a.mkv') === '/storage/emulated/0/Download/Maglev/Show/a.mkv');
-  check('trailing slash and file:// are normalised', F.videoLocation('file:///sdcard/Download/Maglev/', 'a.mkv') === '/sdcard/Download/Maglev/a.mkv');
+  check('folder + relative path', F.videoLocation('/storage/emulated/0/Download/Siphon', 'Show/a.mkv') === '/storage/emulated/0/Download/Siphon/Show/a.mkv');
+  check('trailing slash and file:// are normalised', F.videoLocation('file:///sdcard/Download/Siphon/', 'a.mkv') === '/sdcard/Download/Siphon/a.mkv');
   check('content:// folder gives null (no document URI can be built)', F.videoLocation('content://x/tree/y', 'a.mkv') === null);
   check('empty or relative folder gives null', F.videoLocation('', 'a.mkv') === null && F.videoLocation('Download', 'a.mkv') === null);
   check('base name drops folders', F.baseName('/a/b/Film.2024.mkv') === 'Film.2024.mkv');
 
   console.log('[entry points: files]');
-  const folder = '/storage/emulated/0/Download/Maglev';
+  const folder = '/storage/emulated/0/Download/Siphon';
   check('finished video row: enabled', F.fileEntryMode(vid(), { ...on, folder }) === 'enabled');
   check('partly downloaded video row: enabled', F.fileEntryMode(vid({ progressBytes: 10 }), { ...on, folder }) === 'enabled');
   check('video row with nothing on disk: disabled', F.fileEntryMode(vid({ progressBytes: 0 }), { ...on, folder }) === 'disabled');
@@ -134,7 +134,7 @@ const nativeErr = (code) => Object.assign(new Error(code), { code });
   const expectErr = async (name, outcome, code, message, action, kind) => {
     check(`${name}: ${message} / ${action}`, outcome.status === 'failed' && outcome.error.code === code && outcome.error.message === message && outcome.error.action === action && outcome.error.actionKind === kind, JSON.stringify(outcome.error));
   };
-  await expectErr('CANT_WRITE', await run(textProvider, { save: async () => { throw nativeErr('CANT_WRITE'); } }), 'CANT_WRITE', "Maglev can't write to this folder.", 'Open folder', 'open-folder');
+  await expectErr('CANT_WRITE', await run(textProvider, { save: async () => { throw nativeErr('CANT_WRITE'); } }), 'CANT_WRITE', "Siphon can't write to this folder.", 'Open folder', 'open-folder');
   await expectErr('NO_SPACE', await run(textProvider, { save: async () => { throw nativeErr('NO_SPACE'); } }), 'NO_SPACE', 'Not enough space.', 'Close', 'close');
   await expectErr('VERIFY_FAILED', await run(textProvider, { save: async () => { throw nativeErr('VERIFY_FAILED'); } }), 'VERIFY_FAILED', "The subtitle didn't save correctly.", 'Try again', 'retry');
   await expectErr('NOT_FOUND on save', await run(textProvider, { save: async () => { throw nativeErr('NOT_FOUND'); } }), 'missing', "The video isn't there any more.", 'Close', 'close');
@@ -143,7 +143,7 @@ const nativeErr = (code) => Object.assign(new Error(code), { code });
   await expectErr('HTTP 429', await run(provider(async () => { throw new ProviderError('http', 'HTTP 429', 429); }), { save: okSave }), 'limit', "Podnapisi says you've reached today's limit.", 'Use another source', 'other-source');
   await expectErr('RAR', await run(provider(async () => ({ kind: 'zip', bytes: new Uint8Array([0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x00, 1, 2, 3]) })), { save: okSave }), 'unsupported_archive', "This subtitle's file type isn't supported.", 'Pick another', 'pick-another');
   await expectErr('unzip refused', await run(provider(async () => ({ kind: 'zip', bytes: new Uint8Array([0x50, 0x4b, 3, 4, 0, 0]) })), { save: okSave, unzip: async () => { throw nativeErr('ARCHIVE_UNSAFE'); } }), 'unsupported_archive', "This subtitle's file type isn't supported.", 'Pick another', 'pick-another');
-  await expectErr('unreadable text', await run(provider(async () => ({ kind: 'text', bytes: new Uint8Array([0x83, 0x41, 0x83, 0x80, 0x81]), format: 'srt' })), { save: okSave }, { candidate: { ...candidate, language: 'ja' } }), 'unreadable_text', "Maglev can't read this subtitle's text.", 'Pick another', 'pick-another');
+  await expectErr('unreadable text', await run(provider(async () => ({ kind: 'text', bytes: new Uint8Array([0x83, 0x41, 0x83, 0x80, 0x81]), format: 'srt' })), { save: okSave }, { candidate: { ...candidate, language: 'ja' } }), 'unreadable_text', "Siphon can't read this subtitle's text.", 'Pick another', 'pick-another');
   const off = F.toFlowError('offline');
   check('offline: "You\'re offline." / Retry', off.message === "You're offline." && off.action === 'Retry' && off.actionKind === 'retry');
   const nf = F.toFlowError('nothing', { language: 'pt-BR' });

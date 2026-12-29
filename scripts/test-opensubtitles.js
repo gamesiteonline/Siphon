@@ -198,12 +198,12 @@ function makeMemoryStores() {
     isSourceEnabled: () => sourceOn,
     fetchFn: fakeFetch,
     downloadBytes: async () => new TextEncoder().encode('1\n00:00:01,000 --> 00:00:02,000\nHello world\n'),
-    userAgent: 'Maglev v1.4',
+    userAgent: 'Siphon v1.4',
     now: () => clock,
   });
 
   const hits = await provider.search(movieQ, { baseUrl: OS.OPENSUBTITLES_DEFAULT_BASE_URL, signal: new AbortController().signal });
-  check('search sends Api-Key, User-Agent, Bearer token and returns candidates', hits.length === 2 && calls[0].headers['Api-Key'] === 'secret_api_key_123' && calls[0].headers['User-Agent'] === 'Maglev v1.4' && calls[0].headers.Authorization === 'Bearer jwt_token_xyz');
+  check('search sends Api-Key, User-Agent, Bearer token and returns candidates', hits.length === 2 && calls[0].headers['Api-Key'] === 'secret_api_key_123' && calls[0].headers['User-Agent'] === 'Siphon v1.4' && calls[0].headers.Authorization === 'Bearer jwt_token_xyz');
 
   const payload = await provider.download(hits[0], { baseUrl: OS.OPENSUBTITLES_DEFAULT_BASE_URL, signal: new AbortController().signal });
   check('download returns SRT payload and flips allowance to exhausted when remaining reaches 0', payload.kind === 'text' && payload.format === 'srt' && store.get().allowance === 'exhausted' && store.get().remaining === 0);
@@ -481,11 +481,11 @@ function makeMemoryStores() {
     check('download 403 with a bad-key probe marks the key rejected', st3.get().keyState === 'rejected', st3.get().keyState);
   }
 
-  check('userAgentFor follows the given version', OS.userAgentFor('2.7.1') === 'Maglev v2.7.1' && OS.userAgentFor(' ') === OS.DEFAULT_USER_AGENT);
+  check('userAgentFor follows the given version', OS.userAgentFor('2.7.1') === 'Siphon v2.7.1' && OS.userAgentFor(' ') === OS.DEFAULT_USER_AGENT);
   OS.setOpenSubtitlesVersion('9.8.7');
   const uaSeen = [];
   await OS.probeOpenSubtitlesKey({ apiKey: 'k', fetchFn: async (url, init) => (uaSeen.push(init.headers['User-Agent']), new Response('{}', { status: 200 })) });
-  check('requests send the registered app version in User-Agent', uaSeen[0] === 'Maglev v9.8.7', uaSeen);
+  check('requests send the registered app version in User-Agent', uaSeen[0] === 'Siphon v9.8.7', uaSeen);
   OS.setOpenSubtitlesVersion('');
   uaSeen.length = 0;
   await OS.probeOpenSubtitlesKey({ apiKey: 'k', fetchFn: async (url, init) => (uaSeen.push(init.headers['User-Agent']), new Response('{}', { status: 200 })) });

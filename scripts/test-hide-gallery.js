@@ -64,7 +64,7 @@ async function main() {
   console.log('UI');
   const ui = read('app/settings/storage.tsx');
   check('row title', /Hide from gallery/.test(ui));
-  check('subtitle', /Gallery apps won't list Maglev's downloads\./.test(ui));
+  check('subtitle', /Gallery apps won't list Siphon's downloads\./.test(ui));
   check('caption says only new files change', /new files/i.test(ui));
   check('toggle writes settings.storage.hideFromGallery', /hideFromGallery: v/.test(ui));
   {

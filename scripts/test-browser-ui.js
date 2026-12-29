@@ -28,10 +28,10 @@ function checkHttpAuthScreens() {
   check('a site cannot fill the dialog with its realm', /<Note lines=\{2\}>\{c\.area\(realm\)\}<\/Note>/.test(dialog) && /numberOfLines=\{lines\}/.test(dialog));
   // WebView holds a sign-in on plain http and in a private tab too. Only an https page outside private browsing can have a saved one.
   const site = read('app/browser.tsx');
-  check('the site clear says on every page that a sign-in may last until a restart', /clearSiteLive: '[^']*until you restart Maglev\.'/.test(copy) &&
+  check('the site clear says on every page that a sign-in may last until a restart', /clearSiteLive: '[^']*until you restart Siphon\.'/.test(copy) &&
     /clearSiteBody\(pageHost\)\}\s*\{browserTabs\.thisPage\.clearSiteLive\}\s*\{\(!prefs\.privateBrowsing \|\| activeSignInSite\) && page\?\.url\.startsWith\('https:\/\/'\) \? browserTabs\.thisPage\.clearSiteSignIns : null\}/.test(site));
   // A WebView without DELETE_BROWSING_DATA keeps them when the cookies go.
-  check('Clear browsing data does not promise to end every sign-in', /dataSubtitle: '[^']*may stay signed in until you restart Maglev\./.test(copy));
+  check('Clear browsing data does not promise to end every sign-in', /dataSubtitle: '[^']*may stay signed in until you restart Siphon\./.test(copy));
   // An ambiguous older list is never read or imported. Only a confirmed clear can remove it.
   const users = [];
   const walk = (dir) => {
@@ -400,7 +400,7 @@ async function main() {
     const redirect = vm.runInNewContext(compile(intent.slice(intent.indexOf('export function redirectSystemPath')).replace('export ', '')) +
       '\nredirectSystemPath', { ...u, ...link, ...await import('../utils/signIn.ts'), parsePackedShare: () => null, noteLinkArrived() {} });
     const live = pick(video);
-    const raw = 'maglev://add-download?url=' + encodeURIComponent(video) + '&from=share&%66rom=' + live.from + '&from=add-torrent';
+    const raw = 'siphon://add-download?url=' + encodeURIComponent(video) + '&from=share&%66rom=' + live.from + '&from=add-torrent';
     const external = Object.fromEntries(new URL(redirect({ path: raw, initial: false }), 'file:').searchParams);
     check('external link strips even a live Files marker and duplicated share markers',
       !external.from && external.url === video && !(await open(external)).reads.length);
@@ -818,7 +818,7 @@ async function main() {
   check('allowed covers subdomains', u.isAllowedHost(['example.com'], 'a.b.example.com') && !u.isAllowedHost(['example.com'], 'notexample.com'));
   check('notice rate limit', u.noticeAllowed(0, 100) && !u.noticeAllowed(1000, 5999) && u.noticeAllowed(1000, 6000));
 
-  console.log('maglev://browser');
+  console.log('siphon://browser');
   const r = u.browserIntentRoute;
   const NOW = 1700000000000;
   // Every deep link opens as a link (never typed) with a fresh open nonce.
@@ -829,10 +829,10 @@ async function main() {
   check('non-web url is dropped', r('/browser?url=javascript%3Aalert(1)', NOW) === '/browser' && r('/browser?url=file%3A%2F%2F%2Fa', NOW) === '/browser');
   check('each deep link gets its own nonce', r('/browser?url=https%3A%2F%2Fx.test', NOW) !== r('/browser?url=https%3A%2F%2Fx.test', NOW + 1));
   const enc = encodeURIComponent('https://x.test/a');
-  check('full maglev://browser?url= opens the page', r('maglev://browser?url=' + enc, NOW) === linkRoute('https://x.test/a'));
-  check('maglev:///browser?url= opens the page', r('maglev:///browser?url=' + enc, NOW) === linkRoute('https://x.test/a'));
-  check('full url, no param, is the bare route', r('maglev://browser') === '/browser' && r('MAGLEV://browser/') === '/browser');
-  check('full url, evil scheme dropped', r('maglev://browser?url=javascript%3Aalert(1)') === '/browser');
+  check('full siphon://browser?url= opens the page', r('siphon://browser?url=' + enc, NOW) === linkRoute('https://x.test/a'));
+  check('siphon:///browser?url= opens the page', r('siphon:///browser?url=' + enc, NOW) === linkRoute('https://x.test/a'));
+  check('full url, no param, is the bare route', r('siphon://browser') === '/browser' && r('SIPHON://browser/') === '/browser');
+  check('full url, evil scheme dropped', r('siphon://browser?url=javascript%3Aalert(1)') === '/browser');
   check('appPath leaves other schemes', u.appPath('magnet:?xt=1') === 'magnet:?xt=1' && u.appPath('https://a.test/x') === 'https://a.test/x');
   {
     const src = read('app/+native-intent.tsx');
@@ -853,10 +853,10 @@ async function main() {
   const up = prefs.normalizeBrowserPrefs({ filterLists: ['easylist'] });
   check('upgrade: a new built-in list is switched on once, other defaults stay as the user left them', up.filterLists.join() === 'easylist,anti-adblock,maglev-fixes' && !up.builtInApplied.includes('hagezi-pro') && up.builtInApplied.includes('anti-adblock') && up.builtInApplied.includes('maglev-fixes:apk'));
   check('upgrade: existing install with HaGeZi Pro already on keeps it enabled', prefs.normalizeBrowserPrefs({ filterLists: ['easylist', 'hagezi-pro'], builtInApplied: ['easylist', 'anti-adblock', 'maglev-fixes:apk'] }).filterLists.includes('hagezi-pro'));
-  check('upgrade: Maglev fixes is a bundled built-in, on by default, and the user can turn it off for good', (await import('../utils/filters/catalog.ts')).FILTER_LISTS.some((l) => l.id === 'maglev-fixes' && l.bundled) && !prefs.normalizeBrowserPrefs({ ...up, filterLists: ['easylist', 'hagezi-pro'] }).filterLists.includes('maglev-fixes'));
-  // Builds that tried to download Maglev fixes switched it off when the download failed: it comes on once more.
+  check('upgrade: Siphon fixes is a bundled built-in, on by default, and the user can turn it off for good', (await import('../utils/filters/catalog.ts')).FILTER_LISTS.some((l) => l.id === 'maglev-fixes' && l.bundled) && !prefs.normalizeBrowserPrefs({ ...up, filterLists: ['easylist', 'hagezi-pro'] }).filterLists.includes('maglev-fixes'));
+  // Builds that tried to download Siphon fixes switched it off when the download failed: it comes on once more.
   const lost = prefs.normalizeBrowserPrefs({ filterLists: ['easylist', 'hagezi-pro'], builtInApplied: ['easylist', 'hagezi-pro', 'maglev-fixes'] });
-  check('upgrade: Maglev fixes switched off by a failed download in an earlier build comes on once, then a later off is kept', lost.filterLists.includes('maglev-fixes') && !prefs.normalizeBrowserPrefs({ ...lost, filterLists: ['easylist'] }).filterLists.includes('maglev-fixes'));
+  check('upgrade: Siphon fixes switched off by a failed download in an earlier build comes on once, then a later off is kept', lost.filterLists.includes('maglev-fixes') && !prefs.normalizeBrowserPrefs({ ...lost, filterLists: ['easylist'] }).filterLists.includes('maglev-fixes'));
   check('fresh install: every default is marked applied, so none is switched on again', prefs.normalizeBrowserPrefs(d).filterLists.join() === SEVEN && prefs.normalizeBrowserPrefs({ ...d, filterLists: ['easylist'] }).filterLists.join() === 'easylist');
   // The anti-adblock list: an install that has seen every older default gets it once; one who turned it off keeps it off.
   const seen = prefs.normalizeBrowserPrefs({ filterLists: ['easylist', 'hagezi-pro', 'maglev-fixes'], builtInApplied: ['easylist', 'hagezi-pro', 'maglev-fixes:apk'] });
@@ -947,17 +947,17 @@ async function main() {
     const r = ubo.validateCatalog(JSON.stringify(file));
     const ids = r.ok ? r.lists.map((l) => l.id).sort().join() : '';
     check('catalog: good entries kept, ids prefixed and lower-cased', r.ok && ids === 'ubo:emoji,ubo:good-1,ubo:reg-0,ubo:twin-b', ids);
-    check('catalog: Maglev equivalents, bad ids, http addresses and unknown groups are skipped', !ids.includes('easylist') && !ids.includes('badware') && !ids.includes('bad') && !ids.includes('http') && !ids.includes('odd'));
+    check('catalog: Siphon equivalents, bad ids, http addresses and unknown groups are skipped', !ids.includes('easylist') && !ids.includes('badware') && !ids.includes('bad') && !ids.includes('http') && !ids.includes('odd'));
     check('catalog: a GitHub raw address wins and bundled paths are ignored', r.ok && r.lists.find((l) => l.id === 'ubo:reg-0').url.startsWith('https://raw.githubusercontent.com/') && r.lists.find((l) => l.id === 'ubo:reg-0').langs.join() === 'hi,bn');
     check('catalog: flags are removed from titles', r.ok && r.lists.find((l) => l.id === 'ubo:emoji').title === 'in: Flagged' && ubo.displayName('in lk np: IndianList').codes.join() === 'IN,LK,NP');
     check('catalog: over 512 KB or not an object is refused', ubo.validateCatalog('x'.repeat(513 * 1024)).reason === 'size' && ubo.validateCatalog('[]').reason === 'shape' && ubo.validateCatalog('{').reason === 'json');
-    check('catalog: no id can equal a Maglev id', ubo.withoutBuiltIns([{ id: 'ubo:hagezi-pro' }, { id: 'ubo:ok' }], new Set(['hagezi-pro'])).map((l) => l.id).join() === 'ubo:ok');
+    check('catalog: no id can equal a Siphon id', ubo.withoutBuiltIns([{ id: 'ubo:hagezi-pro' }, { id: 'ubo:ok' }], new Set(['hagezi-pro'])).map((l) => l.id).join() === 'ubo:ok');
 
     const snap = store.getUboLists();
     const byId = new Map(snap.map((l) => [l.id, l]));
     check('snapshot: validated, small, https, prefixed', snap.length > 40 && snap.every((l) => /^ubo:[a-z0-9_-]{1,64}$/.test(l.id) && l.url.startsWith('https://')) && read('constants/uboCatalog.generated.ts').length < 24 * 1024);
     check('snapshot: hosts files are marked', byId.get('ubo:plowe-0').format === 'hosts' && byId.get('ubo:dpollock-0').format === 'hosts' && byId.get('ubo:urlhaus-1').format === 'standard');
-    check('snapshot: Maglev\'s own lists are not repeated', !snap.some((l) => /^ubo:(easylist|easyprivacy|ublock-(filters|badware|privacy|unbreak|quick-fixes))$/.test(l.id)));
+    check('snapshot: Siphon\'s own lists are not repeated', !snap.some((l) => /^ubo:(easylist|easyprivacy|ublock-(filters|badware|privacy|unbreak|quick-fixes))$/.test(l.id)));
     check('snapshot: the eight defaults exist', ubo.DEFAULT_CATALOG_LISTS.every((id) => byId.has(id)));
 
     check('locale: tags parse', JSON.stringify(ubo.parseLocale('en-IN')) === '{"language":"en","country":"IN"}' && ubo.parseLocale('hi').country === null && ubo.parseLocale('zh-Hans-CN').country === 'CN' && ubo.parseLocale('').language === null);
@@ -1035,7 +1035,7 @@ async function main() {
         return { ok: true, status: 200, headers: { get: () => extra.length ?? null }, text: async () => body };
       };
       const ok = await ubo.limitedFeed(base('{}'))('https://x.test/a', { headers: { Accept: 'x' } });
-      check('limitedFeed: sends User-Agent Maglev and keeps other headers', seen.headers['User-Agent'] === 'Maglev' && seen.headers.Accept === 'x' && (await ok.text()) === '{}');
+      check('limitedFeed: sends User-Agent Siphon and keeps other headers', seen.headers['User-Agent'] === 'Siphon' && seen.headers.Accept === 'x' && (await ok.text()) === '{}');
       check('limitedFeed: constants', ubo.FEED_TIMEOUT_MS === 15000 && ubo.FEED_MAX_BYTES === 512 * 1024);
       check('limitedFeed: a stated length over the cap is refused', await ubo.limitedFeed(base('x', { length: String(600 * 1024) }))('https://x.test/').then(() => false, () => true));
       check('limitedFeed: refusing it ends the request, so nothing goes on downloading', seen.signal.aborted === true);
@@ -1052,7 +1052,7 @@ async function main() {
         const store = kt('filters/FilterStore.kt');
         const cat = kt('filters/FilterCatalog.kt');
         const fixes = /FilterList\("maglev-fixes"[^\n]*/.exec(cat)?.[0] ?? '';
-        check('wiring: Maglev fixes is carried by the APK only: never downloaded, so no address that does not exist yet can fail it', /refresh = false/.test(fixes) && !/raw\.githubusercontent|GitHubSource/.test(fixes));
+        check('wiring: Siphon fixes is carried by the APK only: never downloaded, so no address that does not exist yet can fail it', /refresh = false/.test(fixes) && !/raw\.githubusercontent|GitHubSource/.test(fixes));
         check('wiring: a bundled list the phone has no copy of, or one only the APK carries, is taken from the APK and never fetched', /private fun fromApk\(list: FilterList, old: Meta\?\): Boolean = list\.bundled && \(!list\.refresh \|\| old == null\)/.test(store) && /if \(fromApk\(list, old\)\) \{[^}]*copyAsset\(c, id, target\)[\s\S]{0,600}?staged\[id\] = Staged\(m\)\s*continue\s*\}\s*try \{[\s\S]{0,400}?FilterFetch\.fetch\(list/.test(store));
         check('wiring: taking a list from the APK never waits for the network rules and its row never says Downloading', /val ids = \(if \(held\) local \+ setAside else all\) - later/.test(store) && /val setAside = if \(kind == "download"\) \(all - local\)\.filter \{ kept\[it\] != null \}\.toSet\(\) else emptySet\(\)/.test(store) && /val later = if \(kind == "download" && !again\) \(all - local\)/.test(store) && /downloading = downloading \+ remote/.test(store));
         check('wiring: after an app update, a list only the APK carries is taken again when its copy in use differs', /apkShaLocked\(id\)\?\.let \{ it != m\.sha \}/.test(store));
@@ -1291,7 +1291,7 @@ async function main() {
     check('streams do not say "later"', !/later version/i.test(b + read('components/browser/FoundTray.tsx') + read('constants/copy.ts')));
   }
   check('stream sheet probes and starts with the stream selection', /probeStream/.test(read('components/browser/StreamSheet.tsx')) && /stream:/.test(read('components/browser/StreamSheet.tsx')) && /StreamSheet/.test(read('app/browser.tsx')));
-  check('native intent routes maglev://browser', /browserIntentRoute/.test(read('app/+native-intent.tsx')));
+  check('native intent routes siphon://browser', /browserIntentRoute/.test(read('app/+native-intent.tsx')));
   {
     const b = read('app/browser.tsx');
     const k = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/browser/MaglevBrowserView.kt');

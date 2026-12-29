@@ -1,4 +1,4 @@
-// "Download with Maglev" in the text-selection menu (ACTION_PROCESS_TEXT) and the Home clipboard chip using the quick share card.
+// "Download with Siphon" in the text-selection menu (ACTION_PROCESS_TEXT) and the Home clipboard chip using the quick share card.
 // https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT
 const assert = require('assert');
 const fs = require('fs');
@@ -20,8 +20,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
   assert.strictEqual(quick.$['android:excludeFromRecents'], 'true', 'recents setting kept');
   const pt = quick['intent-filter'].filter((f) => f.action.some((a) => a.$['android:name'] === 'android.intent.action.PROCESS_TEXT'));
   assert.strictEqual(pt.length, 1, 'one PROCESS_TEXT filter');
-  assert.strictEqual(pt[0].$['android:label'], 'Download with Maglev', 'filter label');
-  assert.strictEqual(plugin.PROCESS_TEXT_LABEL, 'Download with Maglev');
+  assert.strictEqual(pt[0].$['android:label'], 'Download with Siphon', 'filter label');
+  assert.strictEqual(plugin.PROCESS_TEXT_LABEL, 'Download with Siphon');
   assert(pt[0].category.some((c) => c.$['android:name'] === 'android.intent.category.DEFAULT'), 'DEFAULT category');
   assert(pt[0].data.some((d) => d.$['android:mimeType'] === 'text/plain'), 'text/plain');
   assert.strictEqual(quick['intent-filter'].filter((f) => f.$ && f.$['android:label']).length, 1, 'only the PROCESS_TEXT filter is labelled');
@@ -32,7 +32,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
   // #162: text extras go through text(key), which reads getCharSequenceExtra (styled selections keep their text).
   assert(/Intent\.ACTION_PROCESS_TEXT\s*->\s*return listOf\(text\(Intent\.EXTRA_PROCESS_TEXT\)\)/.test(kt) && /fun text\(key: String\) = try \{ i\.getCharSequenceExtra\(key\)/.test(kt), 'reads EXTRA_PROCESS_TEXT');
   assert(!/setResult|EXTRA_PROCESS_TEXT_READONLY/.test(kt), 'never returns text');
-  assert(/original\.action == Intent\.ACTION_PROCESS_TEXT && link != null/.test(kt), 'Open in Maglev hands over the found link');
+  assert(/original\.action == Intent\.ACTION_PROCESS_TEXT && link != null/.test(kt), 'Open in Siphon hands over the found link');
 
   const mod = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/MaglevQuickShareModule.kt');
   assert(/Name\("MaglevQuickShare"\)/.test(mod) && /QuickShareActivity::class\.java/.test(mod) && /ACTION_SEND/.test(mod), 'launcher module');

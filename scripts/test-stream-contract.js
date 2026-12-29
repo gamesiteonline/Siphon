@@ -67,9 +67,9 @@ check('JNI names match between jni.rs, NativeCore.kt and the module', () => {
 });
 
 const CODES = [
-  ['STREAM_PROTECTED', 'STREAM_PROTECTED_MSG', "This stream is protected. Maglev can't save it."],
-  ['STREAM_LIVE', 'STREAM_LIVE_MSG', 'This is a live stream. Maglev can only save videos that have an end.'],
-  ['STREAM_UNSUPPORTED', 'STREAM_UNSUPPORTED_MSG', "Maglev can't save this kind of stream yet."],
+  ['STREAM_PROTECTED', 'STREAM_PROTECTED_MSG', "This stream is protected. Siphon can't save it."],
+  ['STREAM_LIVE', 'STREAM_LIVE_MSG', 'This is a live stream. Siphon can only save videos that have an end.'],
+  ['STREAM_UNSUPPORTED', 'STREAM_UNSUPPORTED_MSG', "Siphon can't save this kind of stream yet."],
   ['MUX_FAILED', 'MUX_FAILED_MSG', "Couldn't join the video and audio. Try again."],
 ];
 
@@ -146,7 +146,7 @@ check('both join routes pass the resolved language to the audio track', () => {
 });
 
 check('the muxer remuxes without re-encoding and writes through a temp file', () => {
-  assert(/MediaExtractorCompat/.test(muxer) && /= Mp4FileWriter\(/.test(muxer), 'Media3 extractor and Maglev\'s mp4 writer');
+  assert(/MediaExtractorCompat/.test(muxer) && /= Mp4FileWriter\(/.test(muxer), 'Media3 extractor and Siphon\'s mp4 writer');
   // Mp4Muxer keeps every sample in memory until the end; a video of many hours then closes the app.
   assert(!/Mp4Muxer/.test(muxer) && /Mp4Muxer\.Builder\(mp4\)/.test(mp4Writer), 'Mp4Muxer only describes a format from its first sample');
   assert(!/android\.media\.MediaMuxer/.test(muxer), 'the platform MediaMuxer is not used');

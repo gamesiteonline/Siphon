@@ -94,7 +94,7 @@ async function main() {
   check('auth needs sign-in label', copy.downloadStatus(d({ state: 'needs_link', error: { code: 'AUTH_REQUIRED', message: '' } })).lead === 'Needs sign-in · Paste new link');
   check('not a file offers Remove, not Retry', kinds(err('NOT_A_FILE')) === 'remove');
   check('checksum offers Remove, not Retry', kinds(err('CHECKSUM_MISMATCH')) === 'remove');
-  check('permission offers Pick folder again then Retry', kinds(err('PERMISSION')) === 'pickFolder,retry' && copy.downloadStatus(err('PERMISSION')).lead === "Can't write to folder" && copy.downloadStatus(err('PERMISSION')).text.includes("Maglev can't write to that folder."));
+  check('permission offers Pick folder again then Retry', kinds(err('PERMISSION')) === 'pickFolder,retry' && copy.downloadStatus(err('PERMISSION')).lead === "Can't write to folder" && copy.downloadStatus(err('PERMISSION')).text.includes("Siphon can't write to that folder."));
   check('network offers Retry', kinds(err('NETWORK')) === 'retry');
   check('5xx and 404 both offer Retry', kinds(err('HTTP_STATUS', { httpStatus: 503 })) === 'retry' && kinds(err('HTTP_STATUS', { httpStatus: 404 })) === 'retry' && kinds(err('HTTP_STATUS', { httpStatus: 429 })) === 'retry');
   check('unknown code is a generic retry', kinds(err('WHATEVER')) === 'retry' && copy.downloadStatus(d({ state: 'error', error: null })).lead === 'Something went wrong');
@@ -104,14 +104,14 @@ async function main() {
   // on from the last saved position, and the words fit both.
   const failedWrite = err('STORAGE_UNAVAILABLE');
   check('storage error offers Retry, then Pick folder again', kinds(failedWrite) === 'retry,pickFolder', kinds(failedWrite));
-  check('storage error does not blame a missing card', copy.downloadStatus(failedWrite).lead === "Couldn't save the file" && /^Maglev couldn't save to this folder\. Try again\. If it's on an SD card, check /.test(copy.downloadCaption(failedWrite)) && copy.downloadStatus(failedWrite).text.includes(copy.downloadCaption(failedWrite)), copy.downloadCaption(failedWrite));
+  check('storage error does not blame a missing card', copy.downloadStatus(failedWrite).lead === "Couldn't save the file" && /^Siphon couldn't save to this folder\. Try again\. If it's on an SD card, check /.test(copy.downloadCaption(failedWrite)) && copy.downloadStatus(failedWrite).text.includes(copy.downloadCaption(failedWrite)), copy.downloadCaption(failedWrite));
   check('the engine says the same words for it', require('fs').readFileSync(require('path').join(__dirname, '..', 'native/maglev-core/src/http_dl/driver.rs'), 'utf8').includes(`DlError::StorageUnavailable => "${copy.downloadCaption(failedWrite)}"`));
   // A finished file whose move to the SD card failed says why when the card is the reason.
   const moved = (extra) => d({ state: 'finished', copyFailed: true, ...extra });
   check('a lost one-off grant tells the person to pick the same folder without changing Settings',
     /same folder/.test(copy.downloadCaption(moved({ folder: '/private/Staging/.picked/abc' }))) &&
     !/settings/i.test(copy.downloadCaption(moved({ folder: '/private/Staging/.picked/abc' }))));
-  check('a move too big for the card says so and where it can go', copy.downloadCaption(moved({ copyFailedReason: 'too_big' })) === "This file is bigger than the card's format allows (4 GB), so it's kept on the phone in Maglev. Move it to phone storage to put it in Download/Maglev." && copy.downloadStatus(moved({ copyFailedReason: 'too_big' })).text.includes('(4 GB)'));
+  check('a move too big for the card says so and where it can go', copy.downloadCaption(moved({ copyFailedReason: 'too_big' })) === "This file is bigger than the card's format allows (4 GB), so it's kept on the phone in Siphon. Move it to phone storage to put it in Download/Siphon." && copy.downloadStatus(moved({ copyFailedReason: 'too_big' })).text.includes('(4 GB)'));
   check('a finished file too big for the card offers Move to phone storage, then Open', kinds(moved({ copyFailedReason: 'too_big' })) === 'moveToPhone,open', kinds(moved({ copyFailedReason: 'too_big' })));
   check('Move to phone storage is a bridge call, not a route', copy.actionRoute('moveToPhone') === null);
   {
@@ -122,10 +122,10 @@ async function main() {
     check('too-big copy words match SafCopyTemp.TOO_BIG and the notice', kt('storage/SafCopyTemp.kt').includes(`TOO_BIG = "${quoted()}"`) && kt('service/DownloadNoticeText.kt').includes(`COPY_TOO_BIG = "${quoted()}"`));
     check('card-full copy words match the notice', kt('service/DownloadNoticeText.kt').includes(`COPY_CARD_FULL = "${copy.downloadCaption(moved({ copyFailedReason: 'card_full' }))}"`));
   }
-  check('a move to a full card says so', copy.downloadCaption(moved({ copyFailedReason: 'card_full' })) === 'Your SD card is full. Free up space on it and Maglev tries again.');
+  check('a move to a full card says so', copy.downloadCaption(moved({ copyFailedReason: 'card_full' })) === 'Your SD card is full. Free up space on it and Siphon tries again.');
   check('any other failed move keeps the general words', copy.downloadCaption(moved({})) === copy.COPY_FAILED_TEXT && copy.downloadStatus(moved({})).lead === copy.COPY_FAILED_LEAD);
   check('too big for the card', copy.downloadStatus(err('FILE_TOO_LARGE')).lead === "This file is bigger than the card's format allows (4 GB). Use phone storage." && kinds(err('FILE_TOO_LARGE')) === 'pickFolder,remove');
-  check('local redirect is blocked, Remove only', copy.downloadStatus(err('LOCAL_REDIRECT')).lead === 'A redirect tried to send Maglev to a device on your network, so it stopped.' && kinds(err('LOCAL_REDIRECT')) === 'remove');
+  check('local redirect is blocked, Remove only', copy.downloadStatus(err('LOCAL_REDIRECT')).lead === 'A redirect tried to send Siphon to a device on your network, so it stopped.' && kinds(err('LOCAL_REDIRECT')) === 'remove');
   check('policy block opens settings', copy.downloadStatus(err('BLOCKED')).lead === 'Blocked by your Wi-Fi-only or VPN setting.' && kinds(err('BLOCKED')) === 'openNetworkSettings,retry');
   check('wifi pause offers mobile data and the setting', kinds(d({ state: 'paused', pausedBy: 'wifi_only' })) === 'resumeAnyway,openNetworkSettings' && copy.downloadActions(d({ state: 'paused', pausedBy: 'wifi_only' }))[1].route === '/settings/network');
   check('battery pause offers Resume anyway', copy.downloadAction(d({ state: 'paused', pausedBy: 'battery' }))?.label === 'Resume anyway');
@@ -155,7 +155,7 @@ async function main() {
   check('share marker opens only with a link', link.isShareOpen({ url: 'https://x/a', from: 'share' }) && !link.isShareOpen({ url: 'https://x/a' }) && !link.isShareOpen({ from: 'share' }) && !link.isShareOpen({ url: 'https://x/a', from: 'other' }));
   for (const forged of [
     '/add-download?url=https%3A%2F%2Fevil.test%2Fa&from=share',
-    'maglev://add-download?url=https%3A%2F%2Fevil.test%2Fa&from=share',
+    'siphon://add-download?url=https%3A%2F%2Fevil.test%2Fa&from=share',
     '/add-download?from=share&url=x',
     '/add-download?url=x&%66rom=share',
     '/add-download?url=x&FROM=share',
@@ -173,7 +173,7 @@ async function main() {
   console.log('simulator');
   let blocked = null;
   let changes = 0;
-  const m = new MockDownloads({ blockedReason: () => blocked, folder: () => '/storage/Download/Maglev', changed: () => changes++ });
+  const m = new MockDownloads({ blockedReason: () => blocked, folder: () => '/storage/Download/Siphon', changed: () => changes++ });
   const find = (id) => m.snapshots().find((s) => s.id === id);
   const run = (n) => { for (let i = 0; i < n; i++) m.step(1); };
 
