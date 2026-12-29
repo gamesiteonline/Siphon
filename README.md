@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://gamesiteonline.github.io/Siphon/"><img alt="Siphon for Android showing the video quality picker, sample downloads and transfer stats" src="assets/readme/siphon-preview.gif" width="960"></a>
-  <p><strong><a href="https://github.com/gamesiteonline/Siphon/releases/download/v1.0.0/Siphon-v1.0.0.apk">Download the signed APK</a> &nbsp; · &nbsp; <a href="https://gamesiteonline.github.io/Siphon/">Visit the website</a> &nbsp; · &nbsp; <a href="https://github.com/gamesiteonline/Siphon/releases">All releases</a></strong></p>
+  <p><a href="https://github.com/gamesiteonline/Siphon/releases/download/v1.0.0/Siphon-v1.0.0.apk"><img src="assets/readme/siphon-download.svg" alt="Download the signed APK" width="252" height="54"></a><a href="https://gamesiteonline.github.io/Siphon/"><img src="assets/readme/siphon-website.svg" alt="Visit the website" width="126" height="54"></a><a href="https://github.com/gamesiteonline/Siphon/releases"><img src="assets/readme/siphon-releases.svg" alt="All releases" width="126" height="54"></a></p>
 </div>
 
 # Siphon for Android
