@@ -1,0 +1,43 @@
+# Only publish the Siphon site when Pages is configured for main at the repository root.
+title: Siphon
+url: https://gamesiteonline.github.io
+baseurl: /Siphon
+theme: null
+exclude:
+  - "AGENTS.md"
+  - "CODE_OF_CONDUCT.md"
+  - "CONTRIBUTING.md"
+  - "DESIGN.md"
+  - "LICENSE"
+  - "README-Maglev.md"
+  - "README.md"
+  - "SECURITY.md"
+  - "SIPHON.md"
+  - android-test-key/
+  - app/
+  - app.json
+  - assets/
+  - components/
+  - constants/
+  - context/
+  - distribution/
+  - docs-site/
+  - eas.json
+  - fastlane/
+  - handbook/
+  - index.ts
+  - lists/
+  - metro.config.js
+  - modules/
+  - native/
+  - node_modules/
+  - package-lock.json
+  - package.json
+  - plugins/
+  - release-notes/
+  - scripts/
+  - site/
+  - specs/
+  - store/
+  - tsconfig.json
+  - utils/
