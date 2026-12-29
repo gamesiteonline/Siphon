@@ -10,3 +10,7 @@
 [Android APK](https://github.com/gamesiteonline/Siphon/releases/download/v1.1.0/Siphon-v1.1.0.apk) · [All platforms](https://gamesiteonline.github.io/Siphon/#platforms) · [Help](https://gamesiteonline.github.io/Siphon/docs/help.html) · [Privacy](https://gamesiteonline.github.io/Siphon/docs/privacy.html)
 
 Android 7+ users can update with the same signing identity. Desktop binaries are unsigned. Windows, Mac, Linux ARM64 and physical Android devices have not been runtime-tested here. Desktop previews do not include media extraction or torrents. Use trusted links and save only content you have permission to keep.
+
+### Verification
+
+The focused Android checks cover the new transfer plan, settings links, accent contrast and design tokens. The full inherited regression suite is not green. It includes historical branding and updater expectations, and some cases timed out during the build. Treat this as an early release and retain copies of important files. Linux desktop and Docker completed local file downloads. See [the desktop test description](https://github.com/gamesiteonline/Siphon/tree/v1.1.0/desktop) for the limited performance comparison.
