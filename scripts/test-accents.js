@@ -45,7 +45,7 @@ const hueGap = (a, b) => {
 
   console.log('names');
   check('theme has exactly the 8 accents', JSON.stringify(Object.keys(accents).sort()) === JSON.stringify([...NAMES].sort()), Object.keys(accents).join());
-  check('default accent is lime', DEFAULT_ACCENT === 'lime');
+  check('default preset uses Siphon cream', DEFAULT_ACCENT === 'cyan' && accents[DEFAULT_ACCENT].bright === '#F9EEE2');
 
   console.log('contrast (>= 4.5)');
   const rows = [];
@@ -164,7 +164,7 @@ const hueGap = (a, b) => {
   const { migrateSettings } = await import('../modules/maglev-engine/src/MaglevSettingsStore.ts');
   for (const n of NAMES) check(`saved ${n} is kept`, migrateSettings({ appearance: { accent: n } }).appearance.accent === n);
   for (const bad of ['teal', '', 7, null, 'constructor', 'LIME']) {
-    check(`saved ${JSON.stringify(bad)} falls back to lime`, migrateSettings({ appearance: { accent: bad } }).appearance.accent === 'lime');
+    check(`saved ${JSON.stringify(bad)} falls back to the Siphon cream preset`, migrateSettings({ appearance: { accent: bad } }).appearance.accent === 'cyan');
   }
 
   console.log('selected chip');

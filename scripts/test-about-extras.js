@@ -19,8 +19,8 @@ const exists = (p) => fs.existsSync(path.join(root, p));
 
 (async () => {
   const app = JSON.parse(read('app.json')).expo;
-  check('app.json extra.homepage is the Maglev page', app.extra && app.extra.homepage === 'https://harshdayal.dev/maglev');
-  check('app.json extra.privacyUrl is the Maglev privacy page', app.extra && app.extra.privacyUrl === 'https://harshdayal.dev/maglev/privacy');
+  check('app.json extra.homepage is the Siphon page', app.extra && app.extra.homepage === 'https://gamesiteonline.github.io/Siphon/');
+  check('app.json extra.privacyUrl is the Siphon privacy page', app.extra && app.extra.privacyUrl === 'https://gamesiteonline.github.io/Siphon/docs/privacy.html');
 
   const licenceFile = read('LICENSE');
   check('LICENSE at repo root is GPL v3', /GNU GENERAL PUBLIC LICENSE\s+Version 3/.test(licenceFile));
@@ -70,8 +70,8 @@ const exists = (p) => fs.existsSync(path.join(root, p));
   check('whats-new reads bundled notes, no fetch', /releaseNotes\.generated/.test(wn) && !/fetch\(/.test(wn));
   check('whats-new renders parsed sections', /parseReleaseNotes/.test(wn));
   const rn = await import('../constants/releaseNotes.generated.ts');
-  check('bundled notes include the installed version or an older one', typeof rn.RELEASE_NOTES === 'object' && Object.keys(rn.RELEASE_NOTES).length > 5);
-  check('bundled notes match release-notes/*.md', fs.readdirSync(path.join(root, 'release-notes')).filter((f) => /^\d+\.\d+(\.\d+)?\.md$/.test(f)).every((f) => rn.RELEASE_NOTES[f.replace('.md', '')]));
+  check('bundled notes include the installed version', typeof rn.RELEASE_NOTES === 'object' && rn.RELEASE_NOTES[app.version]?.includes("Siphon"));
+  check('Siphon release notes cover each bundled version', Object.keys(rn.RELEASE_NOTES).every(v => fs.existsSync(path.join(root,'release-notes','siphon-'+v+'.md'))));
   check('footer still opens Updates', about.includes("openUpdates") && /Opens Updates/.test(about));
 
   if (failed) {

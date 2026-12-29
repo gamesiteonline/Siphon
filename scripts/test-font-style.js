@@ -101,12 +101,12 @@ async function main() {
   check('ThemeContext applies the pref and rebuilds colours so memoised styles refresh', /setActiveFontStyle\(/.test(ctx) && /fontStyle/.test(ctx));
   check('ThemeContext exposes fontStyle', /fontStyle: FontStyleName/.test(ctx));
 
-  // ---- the wordmark stays Silkscreen: only the header wordmark uses type.brand
+  check('Siphon header uses the selected heading style', read('components/HeaderBar.tsx').includes('...type.heading'));
   const brandUsers = walk('app').concat(walk('components')).filter((f) => /type\.brand|fontFamily\.brand|family\.brand/.test(read(f)));
   // 0.15: the About ticket shell (star and support tickets) is a second approved user of the Silkscreen brand face (ticket stamp text).
   // 0.28: the NEW | version badge on the new-feature highlight is a third approved user (Silkscreen plate).
   // The year share card's footer carries the MAGLEV wordmark, a fourth approved user.
-  check('only HeaderBar, the ticket shell, the highlight plate and the year card use the brand (wordmark) font', brandUsers.sort().join() === 'components/HeaderBar.tsx,components/highlight/Station.tsx,components/settings/TicketShell.tsx,components/stats/YearTicket.tsx', brandUsers.join(', '));
+  check('only the ticket shell, the highlight plate and the year card use the brand (wordmark) font', brandUsers.sort().join() === 'components/highlight/Station.tsx,components/settings/TicketShell.tsx,components/stats/YearTicket.tsx', brandUsers.join(', '));
   check('no file hardcodes the Silkscreen name outside constants and _layout', walk('app').concat(walk('components'), walk('context'), walk('utils')).every((f) => !/'Silkscreen'/.test(read(f))));
   check('screen titles use the heading slot', /type\.heading/.test(read('components/ui/Screen.tsx')));
 

@@ -24,7 +24,7 @@ async function main() {
   const rows = [
     ['MEMBER_ACCESS_DENIED', none, { message: "Couldn't open that file.", primary: 'retry' }],
     ['DISK_FULL', none, { message: 'Storage full.', primary: 'freeSpace', secondary: 'move' }],
-    ['PERMISSION', none, { message: "Maglev can't write to this folder.", primary: 'pickFolder' }],
+    ['PERMISSION', none, { message: "Siphon can't write to this folder.", primary: 'pickFolder' }],
     ['FILES_MISSING', none, { message: 'Some files are missing.', primary: 'filesMissing' }],
     ['storage_unavailable', { pausedBy: 'storage_unavailable' }, { message: "The SD card isn't there.", primary: 'none', secondary: 'move' }],
     ['storage_full', { pausedBy: 'storage_full' }, { message: 'Storage full.', primary: 'freeSpace', secondary: 'move' }],
@@ -57,7 +57,7 @@ async function main() {
     ['DEBRID_NETWORK_REFUSED', { message: "TorBox doesn't allow this network", primary: 'retry', secondary: 'maglev' }],
     ['DEBRID_GONE', { message: 'This torrent is no longer on TorBox', primary: 'resend', secondary: 'maglev' }],
     ['DEBRID_OTHER_ACCOUNT', { message: 'This was sent with another TorBox account', primary: 'resend', secondary: 'remove' }],
-    ['DEBRID_ACCOUNT_UNKNOWN', { message: "Maglev can't tell which TorBox account this was sent with", primary: 'resend', secondary: 'remove' }],
+    ['DEBRID_ACCOUNT_UNKNOWN', { message: "Siphon can't tell which TorBox account this was sent with", primary: 'resend', secondary: 'remove' }],
     ['DEBRID_UNKNOWN', { message: 'TorBox had a problem', primary: 'retry', secondary: 'maglev' }],
   ];
   for (const [code, expected] of debrid) {
@@ -65,7 +65,7 @@ async function main() {
     check(`${code} maps to its debrid row`, same(got, expected), JSON.stringify(got));
   }
   check('unknown debrid code reads as DEBRID_UNKNOWN', same(debridActionsFor('DEBRID_NEW_THING', 'torbox'), debridActionsFor('DEBRID_UNKNOWN', 'torbox')));
-  check('every debrid code offers Download with Maglev or a way out', debrid.every(([c]) => debridActionsFor(c, 'alldebrid').primary));
+  check('every debrid code offers Download with Siphon or a way out', debrid.every(([c]) => debridActionsFor(c, 'alldebrid').primary));
 
   if (failed) {
     console.error(`\n${failed} failed`);

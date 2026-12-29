@@ -229,7 +229,7 @@ async function main() {
     }) && !/directly/.test(dc.debridDetailCopy.askBody('torbox', false)));
   check('local removal of an extended selection leaves the service copy alone',
     dc.debridRemoveNote({ service: 'torbox', phase: 'downloading', addedByMaglev: true, retainedSelection: true }) === 'The copy stays on TorBox.');
-  check('the Remove note says whether the service keeps its copy', dc.debridRemoveNote({ service: 'torbox', phase: 'cloud', addedByMaglev: false }) === 'Maglev will leave any existing copy on TorBox.' && dc.debridRemoveNote({ service: 'torbox', phase: 'cloud', addedByMaglev: true }) === "Maglev also tries to remove it from TorBox if the account matches." && dc.debridRemoveNote({ service: 'torbox', phase: 'cloud' }) === null);
+  check('the Remove note says whether the service keeps its copy', dc.debridRemoveNote({ service: 'torbox', phase: 'cloud', addedByMaglev: false }) === 'Siphon will leave any existing copy on TorBox.' && dc.debridRemoveNote({ service: 'torbox', phase: 'cloud', addedByMaglev: true }) === "Siphon also tries to remove it from TorBox if the account matches." && dc.debridRemoveNote({ service: 'torbox', phase: 'cloud' }) === null);
   check('Premiumize removal leaves both files and folders on the account',
     /files and folders stay/i.test(dc.debridRemoveNote({ service: 'premiumize', phase: 'cloud', addedByMaglev: true })));
   check('Premiumize leaves cloud folders alone and makes no claim about a cached copy',
@@ -240,7 +240,7 @@ async function main() {
     /may/.test(dc.debridDetailCopy.stillOnService('premiumize')) &&
     /check/i.test(dc.debridRemoveNote({ service: 'premiumize', phase: 'failed', addedByMaglev: false })));
   check('Settings explains that Premiumize retains files and folders', /Premiumize keeps cloud files and folders/.test(debridSettingsCopy.removeDoneSubtitle));
-  check('Settings describes best-effort cleanup of owned transfers', /tries.*Maglev added/i.test(debridSettingsCopy.removeDoneSubtitle));
+  check('Settings describes best-effort cleanup of owned transfers', /tries.*Siphon added/i.test(debridSettingsCopy.removeDoneSubtitle));
   check('Premiumize shows known limits including zero and omits missing values',
     debridSheetCopy.limits?.(0.42, 0) === 'Fair use 42% used · 0 booster points' &&
     debridSheetCopy.limits?.(0, null) === 'Fair use 0% used' &&
@@ -270,7 +270,7 @@ async function main() {
   const uncertain = dc.debridErrorCopy('DEBRID_UNKNOWN', 'premiumize', { allowDirect: false });
   check('an uncertain Premiumize selection cannot resubmit or start a second download',
     uncertain.actions.length === 1 && uncertain.actions[0] === 'remove' && /account/.test(uncertain.body));
-  check('no debrid word says Maglev for the phone path', !/Download with Maglev|Use Maglev|This phone/.test(JSON.stringify([dc.debridErrorCopy('DEBRID_PLAN', 'torbox'), dc.debridActionLabel('maglev', 'torbox'), dc.debridDetailCopy.askBody('torbox')])));
+  check('no debrid word says Siphon for the phone path', !/Download with Siphon|Use Siphon|This phone/.test(JSON.stringify([dc.debridErrorCopy('DEBRID_PLAN', 'torbox'), dc.debridActionLabel('maglev', 'torbox'), dc.debridDetailCopy.askBody('torbox')])));
   check('the 10 GB cap is named only for a Free plan', /10 GB/.test(dc.debridErrorCopy('DEBRID_TOO_LARGE', 'torbox', { freePlan: true }).body) && !/10 GB/.test(dc.debridErrorCopy('DEBRID_TOO_LARGE', 'torbox').body) && !/10 GB/.test(dc.debridErrorCopy('DEBRID_TOO_LARGE', 'torbox', { freePlan: false }).body));
   check('the no-apps body says what to do', /directly/.test(dc.debridErrorCopy('DEBRID_PLAN_NO_APPS', 'torbox').body) && /paid/.test(dc.debridErrorCopy('DEBRID_PLAN_NO_APPS', 'torbox').body));
   check('every debrid service is marked Experimental', ['torbox', 'alldebrid', 'realdebrid', 'offcloud', 'premiumize'].every((s) => dc.isExperimentalService(s)));
@@ -283,13 +283,13 @@ async function main() {
       m.debridActions({ job: sent, children: [] }).map((a) => a.label).join() === `Wait for ${name},Download directly,Remove`);
     check(`${name}: Remove and Download directly say such a copy stays`,
       /will leave any existing copy/.test(dc.debridRemoveNote(sent)) && /may stay/.test(dc.debridDetailCopy.handedMayStay?.(svc)));
-    check(`${name}: Remove takes off the copy Maglev added`, /tries to remove it/.test(dc.debridRemoveNote({ ...sent, addedByMaglev: true })));
+    check(`${name}: Remove takes off the copy Siphon added`, /tries to remove it/.test(dc.debridRemoveNote({ ...sent, addedByMaglev: true })));
   }
   check('TorBox still offers to fetch what it does not have', st(job('x', 'ask', { onService: false })).lead === "TorBox doesn't have this yet" && m.debridActions({ job: job('x', 'ask', { onService: false }), children: [] })[0].label === 'Fetch it on TorBox');
   check('Remove says nothing about a copy before anything was sent', dc.debridRemoveNote({ service: 'torbox', phase: 'ask', addedByMaglev: false, onService: false }) === null);
   check('the removal setting names the one service it does not apply to',
     /doesn't apply to Premiumize/.test(debridSettingsCopy.removeDoneSubtitle) && !/AllDebrid|Offcloud/.test(debridSettingsCopy.removeDoneSubtitle));
-  check('a create without an answer says when Maglev checks',
+  check('a create without an answer says when Siphon checks',
     st(job('x', 'adding', { addCheckAtMs: 60_000, retryAtMs: 5_000, error: { code: 'DEBRID_UNAVAILABLE', message: '' } })).lead === 'Waiting to hear from TorBox. Checking in 1 min.');
   check('a used allowance has its own words on the row, a full account keeps its own',
     st(job('x', 'limit', { error: { code: 'DEBRID_QUOTA', message: '' } })).lead === "You've used today's TorBox download allowance" &&
@@ -299,7 +299,7 @@ async function main() {
     /remove it here and add it again/.test(dc.debridErrorCopy('DEBRID_UNKNOWN', 'premiumize').body) && dc.debridErrorCopy('DEBRID_UNKNOWN', 'premiumize').actions.includes('remove'));
   const ownerless = job('x', 'failed', { error: { code: 'DEBRID_ACCOUNT_UNKNOWN', message: '' } });
   check('a job from an older version admits its account is unknown and can be sent again',
-    st(ownerless).lead === "Maglev can't tell which TorBox account this was sent with" && acts(ownerless) === 'resend,remove');
+    st(ownerless).lead === "Siphon can't tell which TorBox account this was sent with" && acts(ownerless) === 'resend,remove');
   check('notifications use the same words as the row', ["isn't ready yet", "can't tell which", "You've used today's $n download allowance"].every((s) => kotlin('debrid/DebridAlerts').includes(s)));
   check('removing offers nothing', acts(job('x', 'removing')) === '');
   check('archives are named when a job holds them', m.debridArchiveLine(job('x', 'done', { files: [file('a.rar', 1), file('b.rar', 1), file('c.rar', 1)] })) === 'Saved as they came: 3 .rar files.');
