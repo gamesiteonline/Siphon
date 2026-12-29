@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://gamesiteonline.github.io/Siphon/"><img alt="Siphon — Download almost any link on Android" src="docs/assets/cover.png" width="960"></a>
+  <a href="https://gamesiteonline.github.io/Siphon/"><img alt="Siphon for Android showing the video quality picker, sample downloads and transfer stats" src="assets/readme/siphon-preview.gif" width="960"></a>
   <p><strong><a href="https://github.com/gamesiteonline/Siphon/releases/download/v1.0.0/Siphon-v1.0.0.apk">Download the signed APK</a> &nbsp; · &nbsp; <a href="https://gamesiteonline.github.io/Siphon/">Visit the website</a> &nbsp; · &nbsp; <a href="https://github.com/gamesiteonline/Siphon/releases">All releases</a></strong></p>
 </div>
 

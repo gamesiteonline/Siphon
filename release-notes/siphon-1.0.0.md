@@ -1,5 +1,7 @@
 # Siphon 1.0.0 for Android
 
+![Siphon for Android showing the video quality picker, sample downloads and transfer stats](../assets/readme/siphon-preview.gif)
+
 The first Siphon release by gamesiteonline brings direct downloads, social media, audio, photos and torrents together in one place.
 
 **[Download the universal APK](https://github.com/gamesiteonline/Siphon/releases/download/v1.0.0/Siphon-v1.0.0.apk)** · [Installation guide](https://gamesiteonline.github.io/Siphon/#install) · [Source](https://github.com/gamesiteonline/Siphon/tree/v1.0.0)
