@@ -117,7 +117,7 @@ export function MaglevMark({ height = 96, cruising = false, tappable = false, ar
     const finish = () => { gate.finish(); setShot(null); };
     if (reduce) { finish(); return; }
     const anim = Animated.timing(launch, {
-      toValue: 1, duration: (1 - shot.start) * LAUNCH_MS, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
+      toValue: 1, duration: (1 - shot.start) * LAUNCH_MS, easing: Easing.linear, useNativeDriver: true, isInteraction: false, // design-exception: only animate the remaining distance of a jet launch.
     });
     anim.start(({ finished }) => { if (finished) finish(); });
     return () => anim.stop();

@@ -247,7 +247,7 @@ export const accents: Record<AccentName, { bright: string; deep: string; deepTex
 };
 
 export const DEFAULT_MODE: ThemeMode = 'oled';
-export const DEFAULT_ACCENT: AccentName = 'lime';
+export const DEFAULT_ACCENT: AccentName = 'cyan';
 
 export function isDarkMode(mode: ThemeMode): boolean {
   return palettes[mode].dark;
@@ -271,7 +271,7 @@ export function buildColors(mode: ThemeMode, accent: AccentName, pureBlack = fal
     accent: accentFill,
     onAccent: dark ? '#05070A' : '#FFFFFF',
     accentText: dark ? a.bright : a.deepText,
-    // Cyan accent would make "downloading" indistinguishable from active/primary state.
+    // The original cyan key now maps to cream. Keep transfer colours independent.
     download: p.download,
     upload: p.upload,
     paused: p.paused,

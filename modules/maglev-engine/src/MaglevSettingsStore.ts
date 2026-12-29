@@ -160,7 +160,7 @@ function sanitizeBoost(v: unknown): MaglevSettings['network']['boost'] {
   };
 }
 
-/** Every accent the app knows; anything else saved falls back to lime. */
+/** Every accent the app knows; invalid values use Siphon’s cream preset. */
 const ACCENT_NAMES: readonly AccentName[] = ['lime', 'cyan', 'pink', 'orange', 'violet', 'blue', 'amber', 'mint'];
 
 /**
@@ -185,7 +185,7 @@ export function migrateSettings(raw: unknown, listenPort: number = DEFAULT_LISTE
   const proxy = isPlainObject(body) && isPlainObject(body.network) && isPlainObject(body.network.proxy) ? body.network.proxy : {};
   if (typeof proxy.username === 'string' && proxy.username) merged.network.proxy.username = proxy.username;
   if (typeof proxy.password === 'string' && proxy.password) merged.network.proxy.password = proxy.password;
-  if (!ACCENT_NAMES.includes(merged.appearance.accent)) merged.appearance.accent = 'lime';
+  if (!ACCENT_NAMES.includes(merged.appearance.accent)) merged.appearance.accent = 'cyan';
   if (!['clean', 'retro', 'mono'].includes(merged.appearance.fontStyle)) merged.appearance.fontStyle = 'clean';
   if (merged.appearance.showSpeedTotals !== true) merged.appearance.showSpeedTotals = false;
   if (merged.appearance.swipeActions !== false) merged.appearance.swipeActions = true;

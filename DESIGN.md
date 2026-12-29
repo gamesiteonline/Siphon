@@ -1,10 +1,12 @@
-# Maglev design guide
+# Siphon design guide
 
-This guide is for people designing or building a new screen in Maglev. It describes what the app looks like today and the rules the existing screens follow, so a new screen reads as part of the same app. Every value below is copied from code. When the code and this page disagree, the code is right and this page has a bug: `scripts/test-design-system.js` catches most drift, and you can open an issue for the rest.
+The default OLED desk uses warm neutrals, cream primary actions and peach transfer accents. The wordmark uses the active heading style. Historical engine and optional theme names stay stable for saved preferences.
+
+This guide is for people designing or building a new screen in Siphon. It describes what the app looks like today and the rules the existing screens follow, so a new screen reads as part of the same app. Every value below is copied from code. When the code and this page disagree, the code is right and this page has a bug: `scripts/test-design-system.js` catches most drift, and you can open an issue for the rest.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first for the process. Open an issue before building a new screen.
 
-Maglev is an Android app that downloads almost any link: video pages, files, magnets and torrents. It is meant to feel minimal, quick and a little playful, with a retro touch that stays readable for anyone.
+Siphon is an Android app that downloads almost any link: video pages, files, magnets and torrents. It is meant to feel minimal, quick and a little playful, with a retro touch that stays readable for anyone.
 
 ## Principles
 
@@ -66,20 +68,20 @@ Colours come from `ThemeColors` in `constants/theme.ts`. The table shows the def
 
 | Role | OLED value | Use it for |
 |---|---|---|
-| `bg` | `#05070A` | Screen background. |
-| `surface` | `#0D1117` | Cards, sheets, rows. |
-| `surfaceRaised` | `#161B22` | Pressed rows and raised pieces inside a card. |
-| `border` | `#1F2937` | The 1px hairline around cards and between rows. |
-| `borderStrong` | `#6B7280` | Outlines of controls the user can operate (3:1 or better). |
+| `bg` | `#090709` | Screen background. |
+| `surface` | `#191518` | Cards, sheets, rows. |
+| `surfaceRaised` | `#282024` | Pressed rows and raised pieces inside a card. |
+| `border` | `#382E32` | The 1px hairline around cards and between rows. |
+| `borderStrong` | `#88777C` | Outlines of controls the user can operate (3:1 or better). |
 | `outline` | `rgba(255, 255, 255, 0.1)` | The thin edge on thumbnails and other images. |
-| `text` | `#F3F4F6` | Primary text. |
-| `textMuted` | `#9CA3AF` | Telemetry, secondary lines, captions. |
-| `textFaint` | `#7D8590` | Disabled and placeholder text only. |
+| `text` | `#F8EFE6` | Primary text. |
+| `textMuted` | `#C1AFA9` | Telemetry, secondary lines, captions. |
+| `textFaint` | `#A18C88` | Disabled and placeholder text only. |
 | `accent` | `#CCFF00` | Primary fills, active state, done. A fill, not a text colour. |
 | `onAccent` | dark on dark themes, white on light | Text and icons on an `accent` fill. |
 | `accentText` | `#CCFF00` | Accent-coloured text and icons on `bg` or `surface`. |
-| `download` | `#00E5FF` | Downloading and inbound speed. Becomes blue when the accent is cyan, so it never matches "active". |
-| `upload` | `#CCFF00` | Uploading, seeding. |
+| `download` | `#FFAE88` | Downloading and inbound speed. |
+| `upload` | `#FF96D3` | Uploading, seeding. |
 | `paused` | `#8B949E` | Paused and idle. |
 | `success` | `#3DDC84` | A confirmed good outcome in a `Banner`. |
 | `warning` | `#FFB020` | Something needs attention but nothing is lost. |
@@ -147,10 +149,10 @@ Use the scales, not numbers. Both live in `constants/theme.ts`.
 
 | Radius | dp |
 |---|---|
-| `radius.sm` | 6 |
-| `radius.md` | 10 |
-| `radius.lg` | 14 |
-| `radius.xl` | 20 |
+| `radius.sm` | 4 |
+| `radius.md` | 6 |
+| `radius.lg` | 8 |
+| `radius.xl` | 12 |
 | `radius.pill` | 999 |
 
 Screen gutters and card margins are `spacing.lg`. Cards use `radius.lg`. The minimum touch target is `touch.min` (44).
@@ -223,7 +225,7 @@ Import primitives from `components/ui`. Each one reads the theme, meets the 44 d
 | `SectionHeader` | The label above a group of rows, with an optional action or trailing tag. | A screen title (use `Screen`). | `title`, `actionLabel`, `onAction`, `trailing` |
 | `ExperimentalTag` | A small pill that marks a feature as experimental (Assistant, video links). | Status or counts; use `Chip`. | none |
 | `EmptyBlock` | An empty or error state: icon, title, one line, at most one primary action. | A loading state. | `icon`, `title`, `body`, `primary`, `secondary`, `error`, `children` (between the line and the buttons) |
-| `ProgressBar` | Progress of a transfer, or `indeterminate` while Maglev reads a page, probes a link or waits and has no amount to show: it sweeps without stopping, and with reduce motion on it is a still faint fill. Never feed it stepped or made-up percentages; switch to a real `progress` once one exists. | A percentage readout on its own. | `progress` (0 to 1), `tone` (`download`, `seed`, `paused`, `error`), `indeterminate`, `resetKey` |
+| `ProgressBar` | Progress of a transfer, or `indeterminate` while Siphon reads a page, probes a link or waits and has no amount to show: it sweeps without stopping, and with reduce motion on it is a still faint fill. Never feed it stepped or made-up percentages; switch to a real `progress` once one exists. | A percentage readout on its own. | `progress` (0 to 1), `tone` (`download`, `seed`, `paused`, `error`), `indeterminate`, `resetKey` |
 | `Screen` | The safe-area container with an optional header, back button and actions. Leave out `title` when the screen draws its own heading (the detail screens show the name under the header). Pads all four safe-area edges by default so the last buttons clear the system navigation bar; a tab screen, or a screen that pads the bottom itself, passes `edges={EDGES_NO_BOTTOM}` and pads its bottom bar or list end with `useBottomBarPadding()` (the navigation bar's height plus a small gap). | Nested inside another `Screen`. | `title`, `onBack`, `actions`, `scroll`, `edges`, `contentStyle`, `footer` (the page's buttons, pinned above the keyboard and the navigation bar; needs `scroll`), `scrollRef` (to bring a message at the end of the page into view) |
 | `FooterExtras` | What sits above the last row of a `Screen` `footer`: a line such as the chosen quality and size, and the quieter buttons. It leaves while the keyboard is open, so only the last row stays. | The last row itself. | `children` |
 | `LongName` | A transfer's whole name: up to 3 lines, then a "Show more" text button that opens the rest in place. The top of a detail screen (`size="title"`, `heading`) and the selection bar (`size="line"`). | A name in a list row (use `numberOfLines`). | `name`, `maxLines`, `size` (`title`, `line`), `heading`, `accessibilityLabel` |
@@ -310,7 +312,7 @@ The share card (`PostPicker.kt`, plain Android views, colours from `CardPalette`
 
 ### Save to
 
-Every screen and sheet that adds a download shows one `SaveToCard` (`components/add/SaveToCard.tsx`, state in `useSaveTo`) and nothing else for where it goes. The line above the chips is the real path. The chips wrap, so none is cut at 320 dp and a font scale of 2: Default, the type Maglev read from the file (only while Sort by type is on, or when you picked one), the last three folders of your own, and More. The line below is one plain note ("Sorted by type", "Straight into your download folder", "Only for this download"). A pick is for this download only and never changes the default. More lists every choice and adds a folder: "New folder" (made inside the download folder, hidden while the folder is staged) or "Choose from phone" (Android's picker). Both wait for More to finish closing before they open, through `afterSheetCloses`, so a Modal is never stacked on one that is still leaving; this is what lets the card work inside the browser's own sheet. A chosen folder that can't be written shows a warning `Banner` with "Pick again", and Start and Add to queue wait. What is sent (`sort`, `category`, `folder`) always comes from `save.target`, so the card and the add can't disagree. Folders you saved are managed under Settings, Storage, Saved folders.
+Every screen and sheet that adds a download shows one `SaveToCard` (`components/add/SaveToCard.tsx`, state in `useSaveTo`) and nothing else for where it goes. The line above the chips is the real path. The chips wrap, so none is cut at 320 dp and a font scale of 2: Default, the type Siphon read from the file (only while Sort by type is on, or when you picked one), the last three folders of your own, and More. The line below is one plain note ("Sorted by type", "Straight into your download folder", "Only for this download"). A pick is for this download only and never changes the default. More lists every choice and adds a folder: "New folder" (made inside the download folder, hidden while the folder is staged) or "Choose from phone" (Android's picker). Both wait for More to finish closing before they open, through `afterSheetCloses`, so a Modal is never stacked on one that is still leaving; this is what lets the card work inside the browser's own sheet. A chosen folder that can't be written shows a warning `Banner` with "Pick again", and Start and Add to queue wait. What is sent (`sort`, `category`, `folder`) always comes from `save.target`, so the card and the add can't disagree. Folders you saved are managed under Settings, Storage, Saved folders.
 
 ### Empty and error states
 

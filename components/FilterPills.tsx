@@ -1,7 +1,7 @@
 import React, { memo, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import { alpha, spacing, type } from '../constants/theme';
+import { alpha, spacing, touch, type } from '../constants/theme';
 import { PressableScale } from './ui';
 import { FILTERS, TransferFilter } from './transfers/model';
 
@@ -18,7 +18,7 @@ export const FilterPills = memo(function FilterPills({ value, counts, onChange }
   const { colors } = useTheme();
   const chips = useMemo(
     () => FILTERS.map((f) => <PressableScale key={f.id} accessibilityRole="radio" accessibilityState={{checked:value === f.id}} onPress={() => onChange(f.id)}
-        style={{minHeight:44, paddingHorizontal:spacing.xs, justifyContent:'center', borderBottomWidth:2, borderBottomColor:value === f.id ? colors.download : colors.bg}}>
+        style={{minHeight:touch.min, paddingHorizontal:spacing.xs, justifyContent:'center', borderBottomWidth:2, borderBottomColor:value === f.id ? colors.download : colors.bg}}>
         <Text style={{...type.bodyStrong, color:value===f.id ? colors.text : colors.textMuted}}>{f.label}  <Text style={{...type.mono, color:colors.download}}>{counts[f.id]}</Text></Text>
       </PressableScale>),
     [colors, value, counts, onChange],
