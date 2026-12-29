@@ -60,6 +60,10 @@ expo-env.d.ts
 !/docs/index.html
 !/docs/style.css
 !/docs/site.js
+!/docs/privacy.html
+!/docs/help.html
+!/docs/save.html
+!/docs/sources.json
 !/docs/assets/
 LEDGER.md
 .claude/

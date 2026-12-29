@@ -9,8 +9,8 @@ exclude:
   - "CONTRIBUTING.md"
   - "DESIGN.md"
   - "LICENSE"
-  - "README-Maglev.md"
   - "README.md"
+  - "NOTICES.md"
   - "SECURITY.md"
   - "SIPHON.md"
   - android-test-key/
@@ -41,3 +41,4 @@ exclude:
   - store/
   - tsconfig.json
   - utils/
+  - desktop/

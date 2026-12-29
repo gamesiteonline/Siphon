@@ -1,4 +1,6 @@
-# Maglev handbook
+# Android engine handbook
+
+This is historical upstream documentation. Use [the Siphon build guide](../SIPHON.md) and [current help](../docs/help.html) for this distribution.
 
 How Maglev works and how to change it. Start with the page that matches what you're doing.
 
