@@ -7,7 +7,7 @@
 
 A free, open-source download manager by **Fahad Mohammed** at **gamesiteonline**. No ads or Siphon account required.
 
-[Privacy policy](https://gamesiteonline.github.io/Siphon/docs/privacy.html) · [Help and installation](https://gamesiteonline.github.io/Siphon/docs/help.html) · [Checksums](https://github.com/gamesiteonline/Siphon/releases/download/v1.1.0/SHA256SUMS.txt)
+[Watch the 29-second demo](https://gamesiteonline.github.io/Siphon/docs/assets/Siphon-110.mp4) · [Privacy policy](https://gamesiteonline.github.io/Siphon/docs/privacy.html) · [Help and installation](https://gamesiteonline.github.io/Siphon/docs/help.html) · [Checksums](https://github.com/gamesiteonline/Siphon/releases/download/v1.1.0/SHA256SUMS.txt)
 
 ## Pick your platform
 
